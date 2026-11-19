@@ -748,7 +748,7 @@ bool DriveClass::While_Moving(void)
                                 return (false);
                             if (Start_Driver(c)) {
                                 Set_Speed(oldspeed);
-                                memmove((char*)&Path[0], (char*)&Path[1], CONQUER_PATH_MAX - 1);
+                                memmove((char*)&Path[0], (char*)&Path[1], (CONQUER_PATH_MAX - 1) * sizeof(Path[0]));
                                 Path[CONQUER_PATH_MAX - 1] = FACING_NONE;
                             } else {
                                 Path[0] = FACING_NONE;
@@ -1242,12 +1242,12 @@ bool DriveClass::Start_Of_Move(void)
                             return (true);
                         }
                     } else {
-                        memmove((char*)&Path[0], (char*)&Path[2], CONQUER_PATH_MAX - 2);
+                        memmove((char*)&Path[0], (char*)&Path[2], (CONQUER_PATH_MAX - 2) * sizeof(Path[0]));
                         Path[CONQUER_PATH_MAX - 2] = FACING_NONE;
                         IsPlanningToLook = true;
                     }
                 } else {
-                    memmove((char*)&Path[0], (char*)&Path[1], CONQUER_PATH_MAX - 1);
+                    memmove((char*)&Path[0], (char*)&Path[1], (CONQUER_PATH_MAX - 1) * sizeof(Path[0]));
                 }
                 Path[CONQUER_PATH_MAX - 1] = FACING_NONE;
             }
@@ -1561,7 +1561,7 @@ void DriveClass::Fixup_Path(PathType* path)
     */
     if (ok) {
         if (path->Length <= 1) {
-            memmove((char*)&stage[0], (char*)path->Command, max(counter, 1));
+            memmove((char*)&stage[0], (char*)path->Command, max(counter, 1) * sizeof(FacingType));
             path->Length = counter;
         } else {
 
@@ -1581,8 +1581,8 @@ void DriveClass::Fixup_Path(PathType* path)
             **	insert the rest now.
             */
             if (counter) {
-                memmove((char*)&path->Command[0], (char*)&path->Command[counter], 40 - counter);
-                memmove((char*)&stage[0], (char*)&path->Command[0], counter);
+                memmove((char*)&path->Command[0], (char*)&path->Command[counter], (40 - counter) * sizeof(FacingType));
+                memmove((char*)&stage[0], (char*)&path->Command[0], counter * sizeof(FacingType));
                 path->Length += counter;
             }
         }

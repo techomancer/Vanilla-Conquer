@@ -44,7 +44,11 @@
 //   and Bits.  These were removed because watcom packs them into a 32 bit
 //   flag entry even though they could have fit in a 8 bit entry.
 //#pragma pack(1);
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct
 {
     uint16_t Rate;       // Playback rate (hertz).
@@ -55,7 +59,11 @@ typedef struct
                          //  2: Is the sample 16 bits?
     uint8_t Compression; // What kind of compression for this sample?
 } AUDHeaderType;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 /*=========================================================================*/
 /*	There can be a different sound driver for sound effects, digitized		*/

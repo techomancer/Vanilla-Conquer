@@ -36,6 +36,7 @@
 
 #ifndef VORTEX_H
 #define VORTEX_H
+#include "common/enumbase.h"
 
 #define MAX_REMAP_SHADES 16 // Number of lookup tables required for vortex shading.
 #define VORTEX_FRAMES    16 // Number of frames in one complete rotation of the vortex.
@@ -145,7 +146,7 @@ public:
     /*
     ** Possible states the vortex can be in.
     */
-    typedef enum AnimStateType : unsigned char
+    typedef enum AnimStateType ENUM_BASE(unsigned char)
     {
         STATE_GROW,   // Vortex has just appeared and is growing larger
         STATE_ROTATE, // Vortex is rotating

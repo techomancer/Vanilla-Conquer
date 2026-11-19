@@ -54,7 +54,20 @@ extern WWKeyboardClass* Keyboard;
 #include <assert.h>
 
 #ifndef _WIN32
+#ifdef __sgi
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <sys/ioctl.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#ifndef INET_ADDRSTRLEN
+#define INET_ADDRSTRLEN 16
+#endif
+#else
 #include <ifaddrs.h>
+#endif
 #endif
 
 #ifdef NETWORKING
@@ -245,6 +258,47 @@ bool UDPInterfaceClass::Open_Socket(SOCKET)
         unsigned char* a = new unsigned char[4];
         *((uint32_t*)a) = address;
         LocalAddresses.Add(a);
+    }
+#elif defined(__sgi)
+    char          buf[1024];
+    struct ifconf ifc;
+    struct ifreq *ifr;
+    int           nInterfaces;
+    int           i;
+
+    ifc.ifc_len = sizeof(buf);
+    ifc.ifc_buf = buf;
+    if (ioctl(Socket, SIOCGIFCONF, &ifc) < 0) {
+        perror("ioctl SIOCGIFCONF");
+    } else {
+        ifr = ifc.ifc_req;
+        nInterfaces = ifc.ifc_len / sizeof(struct ifreq);
+        for (i = 0; i < nInterfaces; i++) {
+            struct ifreq *item = &ifr[i];
+            struct sockaddr_in *addr = (struct sockaddr_in *)&item->ifr_addr;
+
+            if (addr->sin_family == AF_INET) {
+                char addr_str[INET_ADDRSTRLEN];
+                inet_ntop(AF_INET, &addr->sin_addr, addr_str, INET_ADDRSTRLEN);
+                fprintf(stderr, "RA95: Found local address: %s\n", addr_str);
+
+                unsigned char* a = new unsigned char[4];
+                *((uint32_t*)a) = addr->sin_addr.s_addr;
+                LocalAddresses.Add(a);
+
+                struct ifreq ifr_broad;
+                memset(&ifr_broad, 0, sizeof(ifr_broad));
+                strncpy(ifr_broad.ifr_name, item->ifr_name, sizeof(ifr_broad.ifr_name));
+
+                if (ioctl(Socket, SIOCGIFBRDADDR, &ifr_broad) >= 0) {
+                    struct sockaddr_in *broad_addr = (struct sockaddr_in *)&ifr_broad.ifr_broadaddr;
+                    char broad_str[INET_ADDRSTRLEN];
+                    inet_ntop(AF_INET, &broad_addr->sin_addr, broad_str, INET_ADDRSTRLEN);
+                    fprintf(stderr, "RA95: Using broadcast address of: %s\n", broad_str);
+                    Set_Broadcast_Address(broad_str);
+                }
+            }
+        }
     }
 #else
     struct ifaddrs* if_addr = NULL;

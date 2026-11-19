@@ -32,6 +32,7 @@
 
 #ifndef KEYBOARD_H
 #define KEYBOARD_H
+#include "enumbase.h"
 
 #if defined(_WIN32) && !defined(SDL_BUILD)
 #include <windows.h>
@@ -538,7 +539,7 @@ typedef enum
 #define VK_DOWNRIGHT VK_NEXT
 #define VK_ALT       VK_MENU
 
-typedef enum KeyASCIIType : unsigned short
+typedef enum KeyASCIIType ENUM_BASE(unsigned short)
 {
     //
     // Define all the KA types as variations of the VK types.  This is
@@ -704,7 +705,7 @@ typedef enum KeyASCIIType : unsigned short
     KA_RLSE_BIT = WWKEY_RLS_BIT,
 } KeyASCIIType;
 
-typedef enum KeyNumType : unsigned short
+typedef enum KeyNumType ENUM_BASE(unsigned short)
 {
     KN_NONE = 0,
 
@@ -845,7 +846,7 @@ typedef enum KeyNumType : unsigned short
     KN_MOUSEWHEEL_DOWN = VK_MOUSEWHEEL_DOWN,
 } KeyNumType;
 
-typedef enum ScrollDirType : unsigned char
+typedef enum ScrollDirType ENUM_BASE(unsigned char)
 {
     SDIR_N = 0,
     SDIR_NE = 1 << 5,

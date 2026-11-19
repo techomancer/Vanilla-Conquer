@@ -2798,7 +2798,7 @@ FireDataType BuildingClass::Fire_Data(int) const
         break;
     }
 
-    return {coord, dist};
+    { FireDataType fd = {coord, dist}; return fd; }
 }
 
 COORDINATE BuildingClass::Fire_Coord(int) const

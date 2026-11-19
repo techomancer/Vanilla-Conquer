@@ -53,7 +53,11 @@ void* Get_Icon_Set_Map(void const* iconset);
 */
 
 // C&C version of struct
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 2)
+#endif
 typedef struct
 {
     int16_t Width;     // Width of icons (pixels).
@@ -67,6 +71,10 @@ typedef struct
     int32_t TransFlag; // Offset for transparency flag table.
     int32_t Map;       // Icon map offset (if present).
 } IControl_Type;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 #endif // TILE_H

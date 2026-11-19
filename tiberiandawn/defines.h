@@ -33,6 +33,7 @@
 
 #ifndef DEFINES_H
 #define DEFINES_H
+#include "common/enumbase.h"
 
 #include "common/bitfields.h"
 #include "common/endianness.h"
@@ -176,7 +177,7 @@
 /**********************************************************************
 **	These enumerations are used to implement RTTI.
 */
-typedef enum RTTIType : unsigned char
+typedef enum RTTIType ENUM_BASE(unsigned char)
 {
     RTTI_NONE = 0,
     RTTI_INFANTRY,
@@ -211,7 +212,7 @@ typedef enum RTTIType : unsigned char
 /**********************************************************************
 **	These are the difficulty settings of the game.
 */
-typedef enum DiffType : unsigned char
+typedef enum DiffType ENUM_BASE(unsigned char)
 {
     DIFF_EASY,
     DIFF_NORMAL,
@@ -293,7 +294,7 @@ typedef enum DiffType : unsigned char
 **	These are the various return conditions that production may
 **	produce.
 */
-typedef enum ProdFailType : unsigned char
+typedef enum ProdFailType ENUM_BASE(unsigned char)
 {
     PROD_OK,      //	Production request successful.
     PROD_LIMIT,   //	Failed with production capacity limit reached.
@@ -306,7 +307,7 @@ typedef enum ProdFailType : unsigned char
 **	with these weapons is that they are controlled through the sidebar
 **	mechanism.
 */
-typedef enum SpecialWeaponType : unsigned char
+typedef enum SpecialWeaponType ENUM_BASE(unsigned char)
 {
     SPC_NONE,
     SPC_ION_CANNON,   //	Partical beam from satalite (Akira effect).
@@ -328,7 +329,7 @@ typedef enum SpecialWeaponType : unsigned char
 **	return value, appropriate action may be chosen.
 **	NOTE: If this changes, update the static array in Find_Path module.
 */
-typedef enum MoveType : unsigned char
+typedef enum MoveType ENUM_BASE(unsigned char)
 {
     MOVE_OK,           // No blockage.
     MOVE_CLOAK,        // A cloaked blocking enemy object.
@@ -345,7 +346,7 @@ typedef enum MoveType : unsigned char
 **	same order as specified in the CONQUER.TXT file as well as the filename
 **	list located in the ThemeClass.
 */
-typedef enum ThemeType : signed char
+typedef enum ThemeType ENUM_BASE(signed char)
 {
     THEME_PICK_ANOTHER = -2,
     THEME_NONE = -1,
@@ -398,7 +399,7 @@ typedef enum ThemeType : signed char
 **	This is the various threat scan methods that can be used when looking
 **	for targets.
 */
-typedef enum ThreatType : unsigned short
+typedef enum ThreatType ENUM_BASE(unsigned short)
 {
     THREAT_NORMAL = 0x0000,    // Any distance threat scan?
     THREAT_RANGE = 0x0001,     // Limit scan to weapon range?
@@ -438,7 +439,7 @@ inline ThreatType operator~(ThreatType a)
 **	By examining this value it can be determined what should be done
 **	to fix the reason why firing wasn't allowed.
 */
-typedef enum FireErrorType : unsigned char
+typedef enum FireErrorType ENUM_BASE(unsigned char)
 {
     FIRE_OK,       // Weapon is allowed to fire.
     FIRE_AMMO,     // No ammo available to fire?
@@ -459,7 +460,7 @@ typedef enum FireErrorType : unsigned char
 **	UNCLOAKED state. This state controls how the obect transitions between
 **	cloaked and uncloaked conditions.
 */
-typedef enum CloakType : unsigned char
+typedef enum CloakType ENUM_BASE(unsigned char)
 {
     UNCLOAKED, // Completely visible (normal state).
     CLOAKING,  // In process of claoking.
@@ -471,7 +472,7 @@ typedef enum CloakType : unsigned char
 **	For units that are cloaking, these value specify the visual character
 **	of the object.
 */
-typedef enum VisualType : unsigned char
+typedef enum VisualType ENUM_BASE(unsigned char)
 {
     VISUAL_NORMAL,     // Completely visible -- normal.
     VISUAL_INDISTINCT, // The edges shimmer and become indistinct.
@@ -486,7 +487,7 @@ typedef enum VisualType : unsigned char
 **	a game object. Only one of these state machines is active at any one
 **	time.
 */
-typedef enum MissionType : signed char
+typedef enum MissionType ENUM_BASE(signed char)
 {
     MISSION_NONE = -1,
 
@@ -522,7 +523,7 @@ typedef enum MissionType : signed char
 **	be processing. These serve to control the way that a building
 **	appears.
 */
-typedef enum BStateType : signed char
+typedef enum BStateType ENUM_BASE(signed char)
 {
     BSTATE_NONE = -1,
     BSTATE_CONSTRUCTION, // Construction animation.
@@ -542,7 +543,7 @@ typedef enum BStateType : signed char
 **	mouse cursor looks when "hovering" over the spot that clicking would
 **	occur at.
 */
-typedef enum ActionType : unsigned char
+typedef enum ActionType ENUM_BASE(unsigned char)
 {
     ACTION_NONE,           // Either undefined action or "do nothing".
     ACTION_MOVE,           // Can move there or at least try to.
@@ -574,7 +575,7 @@ typedef enum ActionType : unsigned char
 **	When a unit gets damaged, the result of the damage is returned as
 **	this type. It can range from no damage taken to complete destruction.
 */
-typedef enum ResultType : unsigned char
+typedef enum ResultType ENUM_BASE(unsigned char)
 {
     RESULT_NONE,      // No damage was taken by the target.
     RESULT_LIGHT,     // Some damage was taken, but no state change occurred.
@@ -589,7 +590,7 @@ typedef enum ResultType : unsigned char
 */
 // DEBUG === convert this to be zero based so that a nulled cell is the
 //			 	 default cell.
-enum ConcreteEnum : signed char
+enum ConcreteEnum ENUM_BASE(signed char)
 {
     C_NONE = -1,
     C_LEFT = 0,
@@ -612,7 +613,7 @@ enum ConcreteEnum : signed char
 **	Units that move can move at different speeds. These enumerate the
 **	different speeds that a unit can move.
 */
-typedef enum MPHType : unsigned char
+typedef enum MPHType ENUM_BASE(unsigned char)
 {
     MPH_IMMOBILE = 0,
     MPH_VERY_SLOW = 5,
@@ -634,7 +635,7 @@ typedef enum MPHType : unsigned char
 **	volume variations are usually unnoticable when specifying the volume
 **	to play a sample, this enumeration list creates more readable code.
 */
-typedef enum VolType : unsigned char
+typedef enum VolType ENUM_BASE(unsigned char)
 {
     VOL_OFF = 0,
     VOL_0 = VOL_OFF,
@@ -655,7 +656,7 @@ typedef enum VolType : unsigned char
 **	The houses that can be played are listed here. Each has their own
 **	personality and strengths.
 */
-typedef enum HousesType : signed char
+typedef enum HousesType ENUM_BASE(signed char)
 {
     HOUSE_NONE = -1,
     HOUSE_GOOD,    // Global Defense Initiative
@@ -686,7 +687,7 @@ typedef enum HousesType : signed char
 #define HOUSEF_MULTI5  (1 << HOUSE_MULTI5)
 #define HOUSEF_MULTI6  (1 << HOUSE_MULTI6)
 
-typedef enum PlayerColorType : signed char
+typedef enum PlayerColorType ENUM_BASE(signed char)
 {
     REMAP_NONE = -1,
     REMAP_GOLD,
@@ -706,7 +707,7 @@ typedef enum PlayerColorType : signed char
 ** usual human-vs-computer games; 2-Player games are network or modem,
 ** with 2 players; multi-player games are network with > 2 players.
 */
-typedef enum ScenarioPlayerEnum : signed char
+typedef enum ScenarioPlayerEnum ENUM_BASE(signed char)
 {
     SCEN_PLAYER_NONE = -1,
     SCEN_PLAYER_GDI,
@@ -723,7 +724,7 @@ typedef enum ScenarioPlayerEnum : signed char
 /**********************************************************************
 ** These are the directional parameters for a scenario.
 */
-typedef enum ScenarioDirEnum : signed char
+typedef enum ScenarioDirEnum ENUM_BASE(signed char)
 {
     SCEN_DIR_NONE = -1,
     SCEN_DIR_EAST,
@@ -737,7 +738,7 @@ typedef enum ScenarioDirEnum : signed char
 /**********************************************************************
 ** These are the random variations of a scenario.
 */
-typedef enum ScenarioVarEnum : signed char
+typedef enum ScenarioVarEnum ENUM_BASE(signed char)
 {
     SCEN_VAR_NONE = -1,
     SCEN_VAR_A,
@@ -756,7 +757,7 @@ typedef enum ScenarioVarEnum : signed char
 **	enumerated values specify those layers. The ground layer is sorted
 **	from back to front.
 */
-typedef enum LayerType : signed char
+typedef enum LayerType ENUM_BASE(signed char)
 {
     LAYER_NONE = -1,
     LAYER_GROUND, // Touching the ground type object (units & buildings).
@@ -773,7 +774,7 @@ typedef enum LayerType : signed char
 **	This enumerates the various bullet types. These types specify bullet's
 **	visual and explosive characteristics.
 */
-typedef enum BulletType : signed char
+typedef enum BulletType ENUM_BASE(signed char)
 {
     BULLET_NONE = -1,
     BULLET_SNIPER,      // Sniper bullet.
@@ -805,7 +806,7 @@ typedef enum BulletType : signed char
 **	All game buildings (structures) are enumerated here. This includes
 **	civilian structures as well.
 */
-typedef enum StructType : signed char
+typedef enum StructType ENUM_BASE(signed char)
 {
     STRUCT_NONE = -1,
     STRUCT_WEAP,
@@ -922,7 +923,7 @@ typedef enum StructType : signed char
 **	a transparent icon. It is placed over the terrain but usually falls
 **	"under" buildings, trees, and units.
 */
-typedef enum OverlayType : signed char
+typedef enum OverlayType ENUM_BASE(signed char)
 {
     OVERLAY_NONE = -1,
     OVERLAY_CONCRETE,      // Concrete.
@@ -966,7 +967,7 @@ typedef enum OverlayType : signed char
 **	This specifies the infantry in the game. The "E" designation is
 **	similar to the army classification of enlisted soldiers.
 */
-typedef enum InfantryType : signed char
+typedef enum InfantryType ENUM_BASE(signed char)
 {
     INFANTRY_NONE = -1,
     INFANTRY_E1,    // Mini-gun armed.
@@ -1001,7 +1002,7 @@ typedef enum InfantryType : signed char
 **	The game units are enumerated here. These include not only traditional
 **	vehicles, but also hovercraft and gunboats.
 */
-typedef enum UnitType : signed char
+typedef enum UnitType ENUM_BASE(signed char)
 {
     UNIT_NONE = -1,
     UNIT_HTANK,     // Heavy tank (Mammoth).
@@ -1059,7 +1060,7 @@ typedef enum UnitType : signed char
 **	The variuos aircraft types are enumerated here. These include helicopters
 **	as well as traditional aircraft.
 */
-typedef enum AircraftType : signed char
+typedef enum AircraftType ENUM_BASE(signed char)
 {
     AIRCRAFT_TRANSPORT,  // Transport helicopter.
     AIRCRAFT_A10,        // Ground attack plane.
@@ -1086,7 +1087,7 @@ typedef enum AircraftType : signed char
 **	terrain is broken up into icons, is not transparent, and is drawn
 **	as the bottom most layer, then it is a template.
 */
-typedef enum TemplateType : unsigned char
+typedef enum TemplateType ENUM_BASE(unsigned char)
 {
     TEMPLATE_CLEAR1,
     TEMPLATE_WATER, // This must be the first non-clear template.
@@ -1326,7 +1327,7 @@ typedef enum TemplateType : unsigned char
 **	objects function similar to buildings in that they can be driven
 **	behind and can take damage on an individual basis.
 */
-typedef enum TerrainType : signed char
+typedef enum TerrainType ENUM_BASE(signed char)
 {
     TERRAIN_NONE = -1,
     TERRAIN_TREE1,
@@ -1373,7 +1374,7 @@ typedef enum TerrainType : signed char
 **	drawn over the underlying terrain in order to give the effect of
 **	alterations to the terrin. Craters are a good example of this.
 */
-typedef enum SmudgeType : signed char
+typedef enum SmudgeType ENUM_BASE(signed char)
 {
     SMUDGE_NONE = -1,
     SMUDGE_CRATER1,
@@ -1402,7 +1403,7 @@ typedef enum SmudgeType : signed char
 **	Animations are enumerated here. Animations are the high speed and
 **	short lived effects that occur with explosions and fire.
 */
-typedef enum AnimType : signed char
+typedef enum AnimType ENUM_BASE(signed char)
 {
     ANIM_NONE = -1,
     ANIM_FBALL1 = 0,   // Large fireball explosion (bulges rightward).
@@ -1520,7 +1521,7 @@ typedef enum AnimType : signed char
 **	Infantry can be performing various activities. These can range from simple
 **	idle animations to physical hand to hand combat.
 */
-typedef enum DoType : signed char
+typedef enum DoType ENUM_BASE(signed char)
 {
     DO_NOTHING = -1, // Not performing any choreographed sequence.
     DO_STAND_READY = 0,
@@ -1589,7 +1590,7 @@ typedef struct
 **	units and buildings. Some of these require a response from the receiver
 **	and some don't.
 */
-typedef enum RadioMessageType : unsigned char
+typedef enum RadioMessageType ENUM_BASE(unsigned char)
 {
     RADIO_STATIC,         // "hisssss" -- non-message
     RADIO_ROGER,          // "Roger."
@@ -1704,7 +1705,11 @@ typedef int TARGET;
 
 #define TARGET_MANTISSA 24 // Bits of value precision.
 #define TARGET_EXPONENT 8
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef union
 {
     TARGET Target;
@@ -1719,7 +1724,11 @@ typedef union
 #endif
     } Sub;
 } TARGET_COMPOSITE;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 #define TARGET_NONE ((TARGET)0)
 
@@ -1728,7 +1737,7 @@ typedef union
 **	defines for the two types of selected unit boxes. One is for infantry and
 **	the other is for regular units.
 */
-typedef enum SelectEnum : signed char
+typedef enum SelectEnum ENUM_BASE(signed char)
 {
     SELECT_NONE = -1,
     SELECT_INFANTRY,               // Small infantry selection box.
@@ -1745,7 +1754,7 @@ typedef enum SelectEnum : signed char
 **	type. These special shapes are drawn over special objects or in other places
 **	where shape technology is needed.
 */
-typedef enum PipEnum : unsigned char
+typedef enum PipEnum ENUM_BASE(unsigned char)
 {
     PIP_EMPTY,    // Empty pip spot.
     PIP_FULL,     // Full pip spot.
@@ -1761,7 +1770,7 @@ typedef enum PipEnum : unsigned char
 **	The radar map can be in one of several states depending on the presense of
 **	certain structures and power levels.
 */
-typedef enum RadarEnum : unsigned char
+typedef enum RadarEnum ENUM_BASE(unsigned char)
 {
     RADAR_NONE, // Radar map doesn't exist at all
     RADAR_OFF,  // Radar map is present, but displayed as off and non-interactive
@@ -1774,7 +1783,7 @@ typedef enum RadarEnum : unsigned char
 **	is controlled by passing one of these values to the appropriate
 **	MouseClass member function.
 */
-typedef enum MouseType : char
+typedef enum MouseType ENUM_BASE(char)
 {
     MOUSE_NORMAL,
     MOUSE_N,
@@ -1825,7 +1834,7 @@ typedef struct
     int Corner;    // Corner color (transition).
 } BoxStyleType;
 
-typedef enum BoxStyleEnum : unsigned char
+typedef enum BoxStyleEnum ENUM_BASE(unsigned char)
 {
     BOXSTYLE_DOWN,             // Typical depressed edge border.
     BOXSTYLE_RAISED,           // Typical raised edge border.
@@ -1848,7 +1857,7 @@ typedef enum BoxStyleEnum : unsigned char
 **	These are the different "warhead" types that can be assigned to the
 **	various projectiles in the game.
 */
-typedef enum WarheadType : signed char
+typedef enum WarheadType ENUM_BASE(signed char)
 {
     WARHEAD_NONE = -1,
 
@@ -1873,7 +1882,7 @@ typedef enum WarheadType : signed char
 **	by the projectile it launches, the damage it does, and the rate of
 **	fire.
 */
-typedef enum WeaponType : signed char
+typedef enum WeaponType ENUM_BASE(signed char)
 {
     WEAPON_NONE = -1,
 
@@ -1911,7 +1920,7 @@ typedef enum WeaponType : signed char
 **	combination of armor and weaponry. Each vehicle or building has armor
 **	rated according to one of the following types.
 */
-typedef enum ArmorType : unsigned char
+typedef enum ArmorType ENUM_BASE(unsigned char)
 {
     ARMOR_NONE,     // Vulnerable to SA and HE.
     ARMOR_WOOD,     // Vulnerable to HE and Fire.
@@ -1952,7 +1961,7 @@ typedef enum ArmorType : unsigned char
 /**********************************************************************
 **	These are the control flags for Fancy_Text_Print function.
 */
-typedef enum TextPrintType : unsigned short
+typedef enum TextPrintType ENUM_BASE(unsigned short)
 {
     TPF_LASTPOINT = 0x0000,    // Use previous font point value.
     TPF_6POINT = 0x0001,       // Use 6 point font.
@@ -2039,7 +2048,7 @@ inline TextPrintType operator~(TextPrintType a)
 **	a particular piece of ground must fall under one of these classifications.
 **	This is true, even if it is undergoing a temporary transition.
 */
-typedef enum LandType : unsigned char
+typedef enum LandType ENUM_BASE(unsigned char)
 {
     LAND_CLEAR,    // "Clear" terrain.
     LAND_ROAD,     // Road terrain.
@@ -2055,7 +2064,7 @@ typedef enum LandType : unsigned char
 /**********************************************************************
 **	The theaters of operation are as follows.
 */
-typedef enum TheaterType : signed char
+typedef enum TheaterType ENUM_BASE(signed char)
 {
     THEATER_NONE = -1,
     THEATER_DESERT,
@@ -2086,7 +2095,7 @@ typedef struct
 **	The trailing number is this define is the width and height (respectively)
 **	of the building in cells.
 */
-typedef enum BSizeType : signed char
+typedef enum BSizeType ENUM_BASE(signed char)
 {
     BSIZE_NONE = -1,
     BSIZE_11 = 0,
@@ -2110,7 +2119,7 @@ typedef enum BSizeType : signed char
 ** or when an object's rendering (not logical) size changes, due to
 ** its being selected or having an animation attached (overlap up/down).
 */
-typedef enum MarkType : unsigned char
+typedef enum MarkType ENUM_BASE(unsigned char)
 {
     MARK_UP,           //	Removed from the map.
     MARK_DOWN,         //	Placed on the map.
@@ -2124,7 +2133,7 @@ typedef enum MarkType : unsigned char
 **	the value given in this list.
 */
 // Allow window number enums to be passed to library functions.
-typedef enum WindowNumberType : unsigned char
+typedef enum WindowNumberType ENUM_BASE(unsigned char)
 {
     WINDOW_MAIN,     // Full screen window.
     WINDOW_ERROR,    // Library error window.
@@ -2142,7 +2151,7 @@ typedef enum WindowNumberType : unsigned char
 **	when referring to adjacent cells. This comes into play when moving
 **	between cells and in the Desired_Facing() algorithm.
 */
-typedef enum FacingType : signed char
+typedef enum FacingType ENUM_BASE(signed char)
 {
     FACING_NONE = -1,
     FACING_N,  // North
@@ -2188,7 +2197,32 @@ inline FacingType operator+=(FacingType& f1, int f2)
     return (f1);
 }
 
-typedef enum DirType : unsigned char
+#ifdef ENUM_BASE_UNSUPPORTED
+/*
+** Facing arithmetic relies on DirType wrapping at 256, as in (DirType)(dir + 32)
+** and the DirType operators. An int sized enum would not wrap (and the
+** game would desync from PC builds), so without enum base types DirType is
+** an unsigned char, the values are plain constants and the operators are
+** the built-in ones (wrapping when the result is stored as a DirType).
+*/
+typedef unsigned char DirType;
+enum DirTypeValue /* named: C++98 template arguments, e.g. Random_Pick(DIR_N, DIR_MAX) */
+{
+    DIR_MIN = 0,
+    DIR_N = 0,
+    DIR_NE = 1 << 5,
+    DIR_E = 2 << 5,
+    DIR_SE = 3 << 5,
+    DIR_S = 4 << 5,
+    DIR_SW = 5 << 5,
+    DIR_SW_X1 = (5 << 5) - 8,  // Direction of harvester while unloading.
+    DIR_SW_X2 = (5 << 5) - 16, // Direction of harvester while unloading.
+    DIR_W = 6 << 5,
+    DIR_NW = 7 << 5,
+    DIR_MAX = 254
+};
+#else
+typedef enum DirType ENUM_BASE(unsigned char)
 {
     DIR_MIN = 0,
     DIR_N = 0,
@@ -2211,6 +2245,7 @@ inline DirType operator+(DirType f1, int f2)
 {
     return (DirType)(((int)f1 + (int)f2) & 0x00FF);
 }
+#endif
 
 /****************************************************************************
 **	Timer constants. These are used when setting the countdown timer.
@@ -2231,7 +2266,7 @@ inline DirType operator+(DirType f1, int f2)
 **	its physical speed, but the means by which it travels (wheels, tracks,
 **	wings, etc). This is used to determine the movement table.
 */
-typedef enum SpeedType : signed char
+typedef enum SpeedType ENUM_BASE(signed char)
 {
     SPEED_NONE = -1,
 
@@ -2250,7 +2285,7 @@ typedef enum SpeedType : signed char
 /**********************************************************************
 **	These are the sound effect digitized sample file names.
 */
-typedef enum VocType : signed char
+typedef enum VocType ENUM_BASE(signed char)
 {
     VOC_NONE = -1,
 
@@ -2391,7 +2426,7 @@ typedef enum VocType : signed char
     VOC_FIRST = 0
 } VocType;
 
-typedef enum VoxType : signed char
+typedef enum VoxType ENUM_BASE(signed char)
 {
     VOX_NONE = -1,
     VOX_ACCOMPLISHED,      //	mission accomplished
@@ -2502,7 +2537,7 @@ typedef enum VoxType : signed char
 **	data originates in the scenario INI file but is then carried throughout
 **	any saved games.
 */
-typedef enum SourceType : signed char
+typedef enum SourceType ENUM_BASE(signed char)
 {
     SOURCE_NONE = -1, // No defined source (error condition).
     SOURCE_FIRST = 0,
@@ -2552,7 +2587,7 @@ typedef struct
 ** These are special indices into the Waypoint array; slots 0-25 are
 ** reserved for letter-designated Waypoints, the others are special.
 */
-typedef enum WaypointEnum : unsigned char
+typedef enum WaypointEnum ENUM_BASE(unsigned char)
 {
     WAYPT_HOME = 26, // Home-cell for this scenario
     WAYPT_REINF,     // cell where reinforcements arrive
@@ -2567,7 +2602,7 @@ typedef enum WaypointEnum : unsigned char
 /****************************************************************************
 **	These are the possible types of multiplayer games supported.
 */
-typedef enum GameEnum : unsigned char
+typedef enum GameEnum ENUM_BASE(unsigned char)
 {
     GAME_NORMAL,            // not multiplayer
     GAME_MODEM,             // modem game
@@ -2593,7 +2628,7 @@ typedef enum GameEnum : unsigned char
 /****************************************************************************
 ** This defines the various possible communications protocols.
 */
-typedef enum CommProtocolEnum : unsigned char
+typedef enum CommProtocolEnum ENUM_BASE(unsigned char)
 {
     COMM_PROTOCOL_SINGLE_NO_COMP = 0, // single frame with no compression
     COMM_PROTOCOL_SINGLE_E_COMP,      // single frame with event compression
@@ -2639,14 +2674,14 @@ typedef enum CommProtocolEnum : unsigned char
 #define CREDITSBUF_MAX  5
 #define MODEM_NAME_MAX  PORTBUF_MAX - 1 // Max length of modem name in list box
 
-typedef enum DetectPortType : unsigned char
+typedef enum DetectPortType ENUM_BASE(unsigned char)
 {
     PORT_VALID = 0,
     PORT_INVALID,
     PORT_IRQ_INUSE
 } DetectPortType;
 
-typedef enum DialStatusType : unsigned char
+typedef enum DialStatusType ENUM_BASE(unsigned char)
 {
     DIAL_CONNECTED = 0,
     DIAL_NO_CARRIER,
@@ -2656,7 +2691,7 @@ typedef enum DialStatusType : unsigned char
     DIAL_CANCELED
 } DialStatusType;
 
-typedef enum DialMethodType : unsigned char
+typedef enum DialMethodType ENUM_BASE(unsigned char)
 {
     DIAL_TOUCH_TONE = 0,
     DIAL_PULSE,
@@ -2664,7 +2699,7 @@ typedef enum DialMethodType : unsigned char
     DIAL_METHODS
 } DialMethodType;
 
-typedef enum CallWaitStringType : unsigned char
+typedef enum CallWaitStringType ENUM_BASE(unsigned char)
 {
     CALL_WAIT_TONE_1 = 0,
     CALL_WAIT_TONE_2,
@@ -2696,7 +2731,7 @@ typedef struct
 /****************************************************************************
 **	These are the various commands sent during startup of a Serial game.
 */
-typedef enum SerialCommandType : unsigned short
+typedef enum SerialCommandType ENUM_BASE(unsigned short)
 {
     SERIAL_CONNECT = 100,      // Are you there?  Hello?  McFly?
     SERIAL_GAME_OPTIONS = 101, // Hey, dudes, here's some new game options
@@ -2719,7 +2754,11 @@ typedef enum SerialCommandType : unsigned short
 **	These is the structure sent over the network Global Channel.
 **	Also used for the Null-Modem and Modem.
 */
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct BITFIELD_STRUCT
 {
     SerialCommandType Command;           // One of the enum's defined above
@@ -2741,10 +2780,16 @@ typedef struct BITFIELD_STRUCT
     unsigned int ResponseTime;           // packet response time
     char Message[COMPAT_MESSAGE_LENGTH]; // inter-player message
     unsigned char ID;                    // ID of sender of message
+    MIPSPRO_PAD(2) // keep sizeof a multiple of 4, see common/enumbase.h
 } SerialPacketType;
+MIPSPRO_CHECK_PACKED_SIZE(SerialPacketType)
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
-typedef enum ModemGameType : unsigned char
+typedef enum ModemGameType ENUM_BASE(unsigned char)
 {
     MODEM_NULL_HOST = 0,
     MODEM_NULL_JOIN,
@@ -2762,7 +2807,7 @@ typedef enum ModemGameType : unsigned char
 /****************************************************************************
 **	These are the various commands sent over the network's Global Channel.
 */
-typedef enum NetCommandType : unsigned char
+typedef enum NetCommandType ENUM_BASE(unsigned char)
 {
     NET_QUERY_GAME,    // Hey, what games are out there?
     NET_ANSWER_GAME,   // Yo, Here's my game's name!
@@ -2781,8 +2826,12 @@ typedef enum NetCommandType : unsigned char
 /****************************************************************************
 **	These is the structure sent over the network Global Channel.
 */
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
-typedef struct
+#endif
+typedef struct GlobalPacketType
 {
     NetCommandType Command;      // One of the enum's defined above
     char Name[MPLAYER_NAME_MAX]; // Player or Game Name
@@ -2824,8 +2873,14 @@ typedef struct
             int OneWay; // one-way response time
         } ResponseTime;
     };
+    MIPSPRO_PAD(3) // keep sizeof a multiple of 4, see common/enumbase.h
 } GlobalPacketType;
+MIPSPRO_CHECK_PACKED_SIZE(GlobalPacketType)
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 /****************************************************************************
 **	This structure is for keeping score in multiplayer games.
 */
@@ -2868,7 +2923,7 @@ typedef enum
     SDLG_SPECIAL,
 } SpecialDialogType;
 
-typedef enum : unsigned char
+typedef enum ENUM_BASE(unsigned char)
 {
     CC_GDI_COLOR = YELLOW,
     CC_NOD_COLOR = RED,
@@ -2894,7 +2949,7 @@ typedef enum : unsigned char
 **	For dialog box shapes, they are left image / right image paired. For buttons,
 **	they are up / down paired.
 */
-typedef enum OptionControlType : signed char
+typedef enum OptionControlType ENUM_BASE(signed char)
 {
     OPTION_NONE = -1,         // No fancy shmancy shape.
     OPTION_DIALOG = 0,        // Small dialog boxes.
@@ -2944,7 +2999,7 @@ typedef struct
 **	A base is broken up into several zones. This type enumerates the
 **	various zones.
 */
-typedef enum ZoneType : signed char
+typedef enum ZoneType ENUM_BASE(signed char)
 {
     ZONE_CORE,  // Center of base.
     ZONE_NORTH, // North section.
@@ -2962,7 +3017,7 @@ typedef enum ZoneType : signed char
 **	movement characteristics. This enum specifies those characteristics
 **	and movement zones kept track of.
 */
-typedef enum MZoneType : unsigned char
+typedef enum MZoneType ENUM_BASE(unsigned char)
 {
     MZONE_NORMAL,    // Normal terrestrial objects (can't crush walls).
     MZONE_CRUSHER,   // Can crush crushable wall types.
@@ -2984,7 +3039,7 @@ typedef enum MZoneType : unsigned char
 **	AI will respond according to this state in order to control
 **	production and unit orders.
 */
-typedef enum StateType : unsigned char
+typedef enum StateType ENUM_BASE(unsigned char)
 {
     STATE_BUILDUP,    // Base is building up (defensive buildup stage).
     STATE_BROKE,      // Low on money, need cash or income source.
@@ -2999,7 +3054,7 @@ typedef enum StateType : unsigned char
 **	These values are assigned to each potential desired action the house
 **	is to perform.
 */
-typedef enum UrgencyType : unsigned char
+typedef enum UrgencyType ENUM_BASE(unsigned char)
 {
     URGENCY_NONE,     // No action on this matter is needed or desired.
     URGENCY_LOW,      // Minimal attention requested.
@@ -3016,7 +3071,7 @@ typedef enum UrgencyType : unsigned char
 **	to global events that encompass selling and production. Low level house
 **	specific actions of choosing targets is handled elsewhere.
 */
-typedef enum StrategyType : unsigned char
+typedef enum StrategyType ENUM_BASE(unsigned char)
 {
     STRATEGY_BUILD_POWER,    // Power is low, build more.
     STRATEGY_BUILD_DEFENSE,  // Defense needs boosting.

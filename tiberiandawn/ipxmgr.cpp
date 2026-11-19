@@ -69,6 +69,7 @@
 //#include <mem.h> PG
 //#include <i86.h> PG
 #include "ipxmgr.h"
+#include "netwire.h"
 #include "common/wwlib32.h" // to enable mono output
 
 #ifdef WINSOCK_IPX
@@ -771,6 +772,38 @@ int IPXManagerClass::Get_Global_Message(void* buf, int* buflen, IPXAddressClass*
 } /* end of Get_Global_Message */
 
 /***************************************************************************
+ * IPXManagerClass::Send_Global_Message -- sends a GlobalPacketType        *
+ *                                                                         *
+ * The packet is sent in the PC wire format (netwire.h), whatever this     *
+ * build's in-memory layout is.                                            *
+ *=========================================================================*/
+int IPXManagerClass::Send_Global_Message(GlobalPacketType* buf, int, int ack_req, IPXAddressClass* address)
+{
+    unsigned char wire[NETWIRE_GLOBAL_PACKET];
+    int len = Net_Put_Global_Packet(wire, *buf);
+    return (Send_Global_Message((void*)wire, len, ack_req, address));
+}
+
+/***************************************************************************
+ * IPXManagerClass::Get_Global_Message -- receives a GlobalPacketType      *
+ *=========================================================================*/
+int IPXManagerClass::Get_Global_Message(GlobalPacketType* buf,
+                                        int* buflen,
+                                        IPXAddressClass* address,
+                                        unsigned short* product_id)
+{
+    unsigned char wire[1024];
+    int len = 0;
+
+    if (!Get_Global_Message((void*)wire, &len, address, product_id)) {
+        return (0);
+    }
+    Net_Get_Global_Packet(wire, len, *buf);
+    *buflen = sizeof(GlobalPacketType);
+    return (1);
+}
+
+/***************************************************************************
  * IPXManagerClass::Send_Private_Message -- Sends a Private Message			*
  *                                                                         *
  * INPUT:                                                                  *
@@ -963,7 +996,14 @@ int IPXManagerClass::Service(void)
                 address = *((IPXAddressClass*)temp_address);
 
                 packet = (CommHeaderType*)CurDataBuf;
+                if (packetlen < (int)sizeof(CommHeaderType)) {
+                    continue;
+                }
+                SwapCommHeaderType(packet); // wire -> host byte order
                 if (packet->MagicNumber == GlobalChannel->Magic_Num()) {
+                    if (packetlen >= (int)sizeof(GlobalHeaderType)) {
+                        ((GlobalHeaderType*)packet)->ProductID = le16toh(((GlobalHeaderType*)packet)->ProductID);
+                    }
 
                     /*
                     ** Put the packet in the Global Queue
@@ -995,7 +1035,9 @@ int IPXManagerClass::Service(void)
                                     /*
                                     ** Magic number and packet code are valid. It's probably a C&C packet.
                                     */
-                                    EventClass* event = (EventClass*)(((char*)packet) + sizeof(CommHeaderType));
+                                    EventClass wire_event;
+                                    Net_Get_Event_Header(((char*)packet) + sizeof(CommHeaderType), wire_event);
+                                    EventClass* event = &wire_event;
 
                                     /*
                                     ** If this is a framesync packet then grab the address and match it to an existing

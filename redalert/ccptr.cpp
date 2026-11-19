@@ -35,68 +35,76 @@
 
 #include "function.h"
 
+// "template class" already instantiates the constructor; MIPSpro rejects
+// instantiating it a second time.
+#if defined(__sgi) && !defined(__GNUC__) && !defined(__clang__)
+#define CCPTR_CTOR_INSTANTIATION(T)
+#else
+#define CCPTR_CTOR_INSTANTIATION(T) template CCPtr<T>::CCPtr(T*);
+#endif
+
 template class CCPtr<AircraftClass>;
-template CCPtr<AircraftClass>::CCPtr(AircraftClass*);
+CCPTR_CTOR_INSTANTIATION(AircraftClass)
 template class CCPtr<AircraftTypeClass>;
-template CCPtr<AircraftTypeClass>::CCPtr(AircraftTypeClass*);
+CCPTR_CTOR_INSTANTIATION(AircraftTypeClass)
 template class CCPtr<AnimClass>;
-template CCPtr<AnimClass>::CCPtr(AnimClass*);
+CCPTR_CTOR_INSTANTIATION(AnimClass)
 template class CCPtr<AnimTypeClass>;
-template CCPtr<AnimTypeClass>::CCPtr(AnimTypeClass*);
+CCPTR_CTOR_INSTANTIATION(AnimTypeClass)
 template class CCPtr<BuildingClass>;
-template CCPtr<BuildingClass>::CCPtr(BuildingClass*);
+CCPTR_CTOR_INSTANTIATION(BuildingClass)
 template class CCPtr<BuildingTypeClass>;
-template CCPtr<BuildingTypeClass>::CCPtr(BuildingTypeClass*);
+CCPTR_CTOR_INSTANTIATION(BuildingTypeClass)
 template class CCPtr<BulletClass>;
-template CCPtr<BulletClass>::CCPtr(BulletClass*);
+CCPTR_CTOR_INSTANTIATION(BulletClass)
 template class CCPtr<BulletTypeClass>;
-template CCPtr<BulletTypeClass>::CCPtr(BulletTypeClass*);
+CCPTR_CTOR_INSTANTIATION(BulletTypeClass)
 template class CCPtr<FactoryClass>;
-template CCPtr<FactoryClass>::CCPtr(FactoryClass*);
+CCPTR_CTOR_INSTANTIATION(FactoryClass)
 template class CCPtr<HouseClass>;
-template CCPtr<HouseClass>::CCPtr(HouseClass*);
+CCPTR_CTOR_INSTANTIATION(HouseClass)
 template class CCPtr<HouseTypeClass>;
-template CCPtr<HouseTypeClass>::CCPtr(HouseTypeClass*);
+CCPTR_CTOR_INSTANTIATION(HouseTypeClass)
 template class CCPtr<InfantryClass>;
-template CCPtr<InfantryClass>::CCPtr(InfantryClass*);
+CCPTR_CTOR_INSTANTIATION(InfantryClass)
 template class CCPtr<InfantryTypeClass>;
-template CCPtr<InfantryTypeClass>::CCPtr(InfantryTypeClass*);
+CCPTR_CTOR_INSTANTIATION(InfantryTypeClass)
 template class CCPtr<OverlayClass>;
-template CCPtr<OverlayClass>::CCPtr(OverlayClass*);
+CCPTR_CTOR_INSTANTIATION(OverlayClass)
 template class CCPtr<OverlayTypeClass>;
-template CCPtr<OverlayTypeClass>::CCPtr(OverlayTypeClass*);
+CCPTR_CTOR_INSTANTIATION(OverlayTypeClass)
 template class CCPtr<SmudgeClass>;
-template CCPtr<SmudgeClass>::CCPtr(SmudgeClass*);
+CCPTR_CTOR_INSTANTIATION(SmudgeClass)
 template class CCPtr<SmudgeTypeClass>;
-template CCPtr<SmudgeTypeClass>::CCPtr(SmudgeTypeClass*);
+CCPTR_CTOR_INSTANTIATION(SmudgeTypeClass)
 template class CCPtr<TeamClass>;
-template CCPtr<TeamClass>::CCPtr(TeamClass*);
+CCPTR_CTOR_INSTANTIATION(TeamClass)
 template class CCPtr<TeamTypeClass>;
-template CCPtr<TeamTypeClass>::CCPtr(TeamTypeClass*);
+CCPTR_CTOR_INSTANTIATION(TeamTypeClass)
 template class CCPtr<TemplateClass>;
-template CCPtr<TemplateClass>::CCPtr(TemplateClass*);
+CCPTR_CTOR_INSTANTIATION(TemplateClass)
 template class CCPtr<TemplateTypeClass>;
-template CCPtr<TemplateTypeClass>::CCPtr(TemplateTypeClass*);
+CCPTR_CTOR_INSTANTIATION(TemplateTypeClass)
 template class CCPtr<TerrainClass>;
-template CCPtr<TerrainClass>::CCPtr(TerrainClass*);
+CCPTR_CTOR_INSTANTIATION(TerrainClass)
 template class CCPtr<TerrainTypeClass>;
-template CCPtr<TerrainTypeClass>::CCPtr(TerrainTypeClass*);
+CCPTR_CTOR_INSTANTIATION(TerrainTypeClass)
 template class CCPtr<TriggerClass>;
-template CCPtr<TriggerClass>::CCPtr(TriggerClass*);
+CCPTR_CTOR_INSTANTIATION(TriggerClass)
 template class CCPtr<TriggerTypeClass>;
-template CCPtr<TriggerTypeClass>::CCPtr(TriggerTypeClass*);
+CCPTR_CTOR_INSTANTIATION(TriggerTypeClass)
 template class CCPtr<UnitClass>;
-template CCPtr<UnitClass>::CCPtr(UnitClass*);
+CCPTR_CTOR_INSTANTIATION(UnitClass)
 template class CCPtr<UnitTypeClass>;
-template CCPtr<UnitTypeClass>::CCPtr(UnitTypeClass*);
+CCPTR_CTOR_INSTANTIATION(UnitTypeClass)
 template class CCPtr<VesselClass>;
-template CCPtr<VesselClass>::CCPtr(VesselClass*);
+CCPTR_CTOR_INSTANTIATION(VesselClass)
 template class CCPtr<VesselTypeClass>;
-template CCPtr<VesselTypeClass>::CCPtr(VesselTypeClass*);
+CCPTR_CTOR_INSTANTIATION(VesselTypeClass)
 template class CCPtr<WarheadTypeClass>;
-template CCPtr<WarheadTypeClass>::CCPtr(WarheadTypeClass*);
+CCPTR_CTOR_INSTANTIATION(WarheadTypeClass)
 template class CCPtr<WeaponTypeClass>;
-template CCPtr<WeaponTypeClass>::CCPtr(WeaponTypeClass*);
+CCPTR_CTOR_INSTANTIATION(WeaponTypeClass)
 
 template <class T> FixedIHeapClass* CCPtr<T>::Heap = NULL;
 

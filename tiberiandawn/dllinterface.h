@@ -17,6 +17,7 @@
 
 #ifndef DLL_INTERFACE_H
 #define DLL_INTERFACE_H
+#include "common/enumbase.h"
 
 struct CarryoverObjectStruct;
 
@@ -142,7 +143,7 @@ enum DllObjectTypeEnum
 **
 **
 */
-enum DllActionTypeEnum : unsigned char
+enum DllActionTypeEnum ENUM_BASE(unsigned char)
 {
     DAT_NONE,
     DAT_MOVE,
@@ -912,6 +913,10 @@ struct CarryoverObjectStruct
 **
 **
 */
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 #endif // DLL_INTERFACE_H

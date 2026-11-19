@@ -34,13 +34,14 @@
 
 #ifndef TEAMTYPE_H
 #define TEAMTYPE_H
+#include "common/enumbase.h"
 
 #include "endianness.h"
 
 /*
 **	TeamMissionType: the various missions that a team can have.
 */
-typedef enum TeamMissionType : char
+typedef enum TeamMissionType ENUM_BASE(char)
 {
     TMISSION_NONE = -1,
     TMISSION_ATTACK,       // Attack specified quarry type.
@@ -88,6 +89,12 @@ public:
     TeamMissionType Mission; // Mission type.
     union
     {
+#ifdef ENUM_BASE_UNSUPPORTED
+        // All enums are int sized here, so they overlay Value exactly.
+        FormationType Formation;
+        QuarryType Quarry;
+        MissionType Mission;
+#else
         struct
         {
 #ifdef __BIG_ENDIAN__
@@ -101,6 +108,7 @@ public:
                 MissionType Mission;     // General mission orders.
             };
         };
+#endif
 
         int Value; // Usually a waypoint number.
     } Data;

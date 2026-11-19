@@ -1194,13 +1194,13 @@ FireDataType VesselClass::Fire_Data(int which) const
             coord = Coord_Move(coord, PrimaryFacing, 0x0100);
         }
         coord = Coord_Move(coord, DIR_N, 0x0030);
-        return {coord, 0x0040};
+        { FireDataType fd = {coord, 0x0040}; return fd; }
     }
 
     if (*this == VESSEL_PT) {
         coord = Coord_Move(coord, PrimaryFacing, 0x0080);
         coord = Coord_Move(coord, DIR_N, 0x0020);
-        return {coord, 0x0010};
+        { FireDataType fd = {coord, 0x0010}; return fd; }
     }
 
     return (DriveClass::Fire_Data(which));

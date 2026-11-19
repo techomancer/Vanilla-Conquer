@@ -69,8 +69,8 @@ private:
     {
         return (BufferPtr.Is_Valid());
     }
-    BufferStraw(BufferStraw& rvalue) = delete;
-    BufferStraw& operator=(BufferStraw const& pipe) = delete;
+    BufferStraw(BufferStraw& rvalue);
+    BufferStraw& operator=(BufferStraw const& pipe);
 };
 
 /*
@@ -101,8 +101,8 @@ private:
     {
         return (File != NULL);
     }
-    FileStraw(FileStraw& rvalue) = delete;
-    FileStraw& operator=(FileStraw const& pipe) = delete;
+    FileStraw(FileStraw& rvalue);
+    FileStraw& operator=(FileStraw const& pipe);
 };
 
 #endif

@@ -59,8 +59,8 @@ static struct
     int GameW;
     int GameH;
     bool Clip;
-    float ScaleX{1.0f};
-    float ScaleY{1.0f};
+    float ScaleX;
+    float ScaleY;
     void* Raw;
     int W;
     int H;
@@ -71,7 +71,7 @@ static struct
     SDL_Cursor* Pending;
     SDL_Cursor* Current;
     SDL_Surface* Surface;
-} hwcursor;
+} hwcursor = { 0, 0, false, 1.0f, 1.0f };
 
 #define ARRAY_SIZE(x) int(sizeof(x) / sizeof(x[0]))
 #define MAKEFORMAT(f)                                                                                                  \
@@ -104,8 +104,8 @@ Uint32 SettingsPixelFormat()
 
     std::string str = Settings.Video.PixelFormat;
 
-    for (auto& c : str) {
-        c = toupper(c);
+    for (size_t i = 0; i < str.length(); i++) {
+        str[i] = toupper(str[i]);
     }
 
     for (int i = 0; i < ARRAY_SIZE(formats); i++) {
@@ -150,7 +150,7 @@ static void Update_HWCursor_Settings()
             arH = Settings.Video.BoxingAspectRatio.substr(colonPos + 1, arLen - colonPos);
         }
 
-        ar = std::stof(arW) / std::stof(arH);
+        ar = (float)atof(arW.c_str()) / (float)atof(arH.c_str());
 
         render_dst.w = win_w;
         render_dst.h = render_dst.w / ar;
@@ -796,9 +796,6 @@ public:
 
     void RenderSurface()
     {
-        void* pixels;
-        int pitch;
-
         SDL_BlitSurface(surface, NULL, windowSurface, NULL);
 
         if (Settings.Video.HardwareCursor) {

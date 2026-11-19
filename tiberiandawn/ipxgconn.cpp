@@ -326,6 +326,16 @@ int IPXGlobalConnClass::Send(char* buf, int buflen)
 {
     IPXAddressClass* addr;
     int rc;
+    char wire[1024];
+
+    /*------------------------------------------------------------------------
+    The header goes out in wire byte order; the queued packet stays as it is.
+    ------------------------------------------------------------------------*/
+    if (buflen > (int)sizeof(wire)) {
+        return (false);
+    }
+    memcpy(wire, buf, buflen);
+    Swap_Wire_Header(wire, buflen);
 
     /*------------------------------------------------------------------------
     Extract the packet's embedded IPX address
@@ -336,15 +346,15 @@ int IPXGlobalConnClass::Send(char* buf, int buflen)
     If it's a broadcast address, broadcast it
     ------------------------------------------------------------------------*/
     if (addr->Is_Broadcast()) {
-        return (Broadcast(buf, buflen));
+        return (Broadcast(wire, buflen));
     } else {
         /*------------------------------------------------------------------------
         Otherwise, send it
         ------------------------------------------------------------------------*/
         if (IsBridge && !memcmp(addr, BridgeNet, 4)) {
-            rc = Send_To(buf, buflen, &(((GlobalHeaderType*)buf)->Address), BridgeNode);
+            rc = Send_To(wire, buflen, &(((GlobalHeaderType*)buf)->Address), BridgeNode);
         } else {
-            rc = Send_To(buf, buflen, &(((GlobalHeaderType*)buf)->Address), NULL);
+            rc = Send_To(wire, buflen, &(((GlobalHeaderType*)buf)->Address), NULL);
         }
         return (rc);
     }
@@ -422,3 +432,15 @@ int IPXGlobalConnClass::Service_Receive_Queue(void)
     return (1);
 
 } /* end of Service_Receive_Queue */
+
+/***************************************************************************
+ * IPXGlobalConnClass::Swap_Wire_Header -- header host <-> wire byte order *
+ *=========================================================================*/
+void IPXGlobalConnClass::Swap_Wire_Header(char* buf, int buflen)
+{
+    if (buflen >= (int)sizeof(GlobalHeaderType)) {
+        GlobalHeaderType* header = (GlobalHeaderType*)buf;
+        SwapCommHeaderType(&header->Header);
+        header->ProductID = le16toh(header->ProductID);
+    }
+}

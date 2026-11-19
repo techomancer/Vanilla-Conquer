@@ -34,10 +34,11 @@
 
 #ifndef ACTION_H
 #define ACTION_H
+#include "common/enumbase.h"
 
 #include "endianness.h"
 
-typedef enum TActionType : unsigned char
+typedef enum TActionType ENUM_BASE(unsigned char)
 {
     TACTION_NONE,
 
@@ -108,6 +109,17 @@ struct TActionClass
 
     union
     {
+#ifdef ENUM_BASE_UNSUPPORTED
+        // All enums are int sized here, so they overlay Value exactly; Bool is
+        // an int so it does too. (No anonymous structs on this compiler.)
+        VocType Sound;
+        ThemeType Theme;
+        VoxType Speech;
+        HousesType House;
+        SpecialWeaponType Special;
+        QuarryType Quarry;
+        int Bool;
+#else
         struct
         {
 #ifdef __BIG_ENDIAN__
@@ -134,6 +146,7 @@ struct TActionClass
                 bool Bool;                 // Boolean value.
             };
         };
+#endif
 
         VQType Movie; // The movie to play.
         int Value;

@@ -53,7 +53,14 @@ void* Get_Icon_Set_Map(void const* iconset);
 */
 
 // RA version of struct
+#ifdef __sgi
+// pack(1): loaded straight from MIX data at any (odd) address; pack(2) would
+// let MIPSpro use aligned halfword loads. Same layout, all fields are at
+// their natural offsets.
+#pragma pack(1)
+#else
 #pragma pack(push, 2)
+#endif
 typedef struct
 {
     uint16_t Width;     // Width of icons (pixels).
@@ -70,6 +77,10 @@ typedef struct
     int32_t ColorMap;   // Offset for color control value table.
     int32_t Map;        // Icon map offset (if present).
 } IControl_Type;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 #endif // TILE_H

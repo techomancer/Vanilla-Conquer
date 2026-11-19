@@ -37,7 +37,11 @@ extern RandomStraw CryptRandom;
 extern PKey PrivateKey;
 
 // From mixfile.h
+#ifdef __sgi
+#pragma pack(4)
+#else
 #pragma pack(push, 4)
+#endif
 struct SubBlock
 {
     int32_t CRC;    // CRC code for embedded file.
@@ -57,15 +61,27 @@ struct SubBlock
         return (CRC == two.CRC);
     };
 };
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
+#ifdef __sgi
+#pragma pack(2)
+#else
 #pragma pack(push, 2)
+#endif
 struct FileHeader
 {
     int16_t count;
     int32_t size;
 };
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 template <typename TFC, typename TCRC> class MixFileCreatorClass
 {

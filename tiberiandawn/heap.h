@@ -110,10 +110,10 @@ protected:
 
 private:
     // The assignment operator is not supported.
-    FixedHeapClass& operator=(FixedHeapClass const&) = delete;
+    FixedHeapClass& operator=(FixedHeapClass const&);
 
     // The copy constructor is not supported.
-    FixedHeapClass(FixedHeapClass const&) = delete;
+    FixedHeapClass(FixedHeapClass const&);
 };
 
 /**************************************************************************
@@ -271,14 +271,20 @@ template <class T> int TFixedIHeapClass<T>::Save(FileClass& file)
     return (true);
 }
 
-template <class T> auto Load_Object(T* ptr) -> decltype(ptr->Load())
-{
-    return ptr->Load();
-}
+template <typename T>
+struct HasVoidLoad {
+    typedef char Yes[1];
+    typedef char No[2];
+    template <typename U, void (U::*)()> struct Check;
+    template <typename C> static Yes& test(Check<C, &C::Load>*);
+    template <typename C> static No& test(...);
+    static const bool value = sizeof(test<T>(0)) == sizeof(Yes);
+};
 
-inline void Load_Object(...)
-{
-}
+template <class T, bool HasLoad> struct LoadObjectHelper { static void Execute(T* ptr) { } };
+template <class T> struct LoadObjectHelper<T, true> { static void Execute(T* ptr) { ptr->Load(); } };
+
+template <class T> void Load_Object(T* ptr) { LoadObjectHelper<T, HasVoidLoad<T>::value>::Execute(ptr); }
 
 /***********************************************************************************************
  * TFixedIHeapClass::Load -- Loads all active objects                                          *

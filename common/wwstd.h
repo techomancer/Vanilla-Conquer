@@ -33,6 +33,7 @@
 
 #ifndef WWSTD_H
 #define WWSTD_H
+#include "enumbase.h"
 
 #include <stdint.h>
 
@@ -195,7 +196,7 @@ template <class T> void BitFlagsFlip(T& a, T b)
 }
 #endif
 
-typedef enum : unsigned short
+typedef enum ENUM_BASE(unsigned short)
 {
     TBLACK,
     PURPLE,

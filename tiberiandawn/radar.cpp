@@ -1313,7 +1313,7 @@ void RadarClass::AI(KeyNumType& input, int x, int y)
     if (IsRadarActivating) {
         if (!DoesRadarExist) {
             RadarAnimFrame++;
-            if (RadarAnimFrame < RADAR_ACTIVATED_FRAME) {
+            if ((unsigned)RadarAnimFrame < RADAR_ACTIVATED_FRAME) {
                 IsToRedraw = true;
                 Flag_To_Redraw(false);
             } else {
@@ -1322,7 +1322,7 @@ void RadarClass::AI(KeyNumType& input, int x, int y)
             }
         } else {
             RadarAnimFrame--;
-            if (RadarAnimFrame > RADAR_ACTIVATED_FRAME) {
+            if ((unsigned)RadarAnimFrame > RADAR_ACTIVATED_FRAME) {
                 IsToRedraw = true;
                 Flag_To_Redraw(false);
             } else {
@@ -1332,7 +1332,7 @@ void RadarClass::AI(KeyNumType& input, int x, int y)
     }
     if (IsRadarDeactivating) {
         RadarAnimFrame++;
-        if (RadarAnimFrame == MAX_RADAR_FRAMES) {
+        if ((unsigned)RadarAnimFrame == MAX_RADAR_FRAMES) {
             IsRadarDeactivating = false;
         } else {
             IsToRedraw = true;

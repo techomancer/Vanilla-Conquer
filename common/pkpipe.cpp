@@ -40,7 +40,7 @@
 
 #include "pk.h"
 #include "pkpipe.h"
-#include <cstring>
+#include <string.h>
 
 /***********************************************************************************************
  * PKPipe::PKPipe -- Constructor for the public key pipe object.                               *

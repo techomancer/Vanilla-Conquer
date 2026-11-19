@@ -136,9 +136,16 @@ protected:
  * HISTORY:                                                                                    *
  *   03/02/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
-template <typename CRC = CRCEngine> int32_t Calculate_CRC(const void* buffer, unsigned length)
+template <typename CRC> int32_t Calculate_CRC(const void* buffer, unsigned length)
 {
     return CRC()(buffer, length);
+}
+
+// Default engine; a non-template overload instead of a default template
+// argument, which C++98 compilers (MIPSpro) do not allow on functions.
+inline int32_t Calculate_CRC(const void* buffer, unsigned length)
+{
+    return Calculate_CRC<CRCEngine>(buffer, length);
 }
 
 #endif

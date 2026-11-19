@@ -278,7 +278,11 @@ void* Load_Font(char const* name)
     return (ptr);
 }
 
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 struct FontHeader
 {
     unsigned short FontLength;        // Size of the file
@@ -295,7 +299,11 @@ struct FontHeader
     unsigned char MaxHeight;          // Max char height
     unsigned char MaxWidth;           // Max char width
 };
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 /***************************************************************************
  * Buffer_Print -- C++ text print to graphic buffer routine                *
  *                                                                         *

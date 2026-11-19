@@ -34,10 +34,11 @@
 
 #ifndef TRIGGER_H
 #define TRIGGER_H
+#include "common/enumbase.h"
 
 class CCINIClass;
 
-typedef enum EventType : signed char
+typedef enum EventType ENUM_BASE(signed char)
 {
     EVENT_NONE = -1,
 

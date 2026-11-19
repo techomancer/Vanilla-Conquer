@@ -49,6 +49,7 @@
 #define COMBUF_H
 
 #include "bitfields.h"
+#include "enumbase.h"
 
 /*
 ********************************** Defines **********************************
@@ -56,7 +57,11 @@
 /*---------------------------------------------------------------------------
 This is one output queue entry
 ---------------------------------------------------------------------------*/
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct BITFIELD_STRUCT
 {
     unsigned int IsActive : 1; // 1 = this entry is ready to be processed
@@ -68,7 +73,9 @@ typedef struct BITFIELD_STRUCT
     char* Buffer;              // the data packet
     int ExtraLen;              // size of extra data
     char* ExtraBuffer;         // extra data buffer
+    MIPSPRO_PAD(3) // keep sizeof a multiple of 4, see common/enumbase.h
 } SendQueueType;
+MIPSPRO_CHECK_PACKED_SIZE(SendQueueType)
 
 /*---------------------------------------------------------------------------
 This is one input queue entry
@@ -82,8 +89,14 @@ typedef struct BITFIELD_STRUCT
     char* Buffer;              // the data packet
     int ExtraLen;              // size of extra data
     char* ExtraBuffer;         // extra data buffer
+    MIPSPRO_PAD(3) // keep sizeof a multiple of 4, see common/enumbase.h
 } ReceiveQueueType;
+MIPSPRO_CHECK_PACKED_SIZE(ReceiveQueueType)
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 /*
 ***************************** Class Declaration *****************************

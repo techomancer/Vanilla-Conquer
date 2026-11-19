@@ -79,7 +79,11 @@ typedef enum
 **	leading bytes that indicate the size of the entire file.
 */
 // lint -strong(AJX,CompHeaderType)
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct
 {
     char Method;  // Compression method (CompressionType).
@@ -87,8 +91,11 @@ typedef struct
     int32_t Size; // Size of the uncompressed data.
     short Skip;   // Number of bytes to skip before data.
 } CompHeaderType;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
-
+#endif
 /*=========================================================================*/
 /* The following prototypes are for the file: IFF.CPP								*/
 /*=========================================================================*/

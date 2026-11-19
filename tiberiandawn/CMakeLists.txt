@@ -78,6 +78,7 @@ set(TIBDAWN_SRC
     mplayer.cpp
     msgbox.cpp
     msglist.cpp
+    netwire.cpp
     nulldlg.cpp
     object.cpp
     odata.cpp

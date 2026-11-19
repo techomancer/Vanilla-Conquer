@@ -73,6 +73,7 @@
  *   Print_Framesync_Values -- displays frame-sync variables               *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 #include "function.h"
+#include "netwire.h"
 #include "common/framelimit.h"
 
 /********************************** Defines *********************************/
@@ -134,6 +135,7 @@ typedef enum RetcodeEnum
 // Main multiplayer queue logic
 //...........................................................................
 static void Queue_AI_Normal(void);
+static void Sync_Test_Frame(void);
 #ifndef DEMO
 static void Queue_AI_Multiplayer(void);
 static RetcodeType Wait_For_Players(int first_time,
@@ -350,6 +352,58 @@ void Queue_AI(void)
 } /* end of Queue_AI */
 
 /***************************************************************************
+ * Sync_Test_Frame -- logs the game CRC of every frame (VC_SYNC_TEST)       *
+ *                                                                         *
+ * VC_SYNC_TEST=<file>[,<frames>[,<dumpframe>]] starts GDI mission 1 with  *
+ * a fixed random seed and no menus (see Select_Game, Init_Random). Every  *
+ * frame's game CRC goes to <file>; at <dumpframe> the objects are dumped  *
+ * to CRCnn.TXT (Print_CRCs); after <frames> frames the game exits. Builds *
+ * that play network games with each other must produce the same file.    *
+ *=========================================================================*/
+static void Sync_Test_Frame(void)
+{
+    static bool initialized = false;
+    static FILE* fp = NULL;
+    static int frames = 2000;
+    static int dump_frame = -1;
+
+    if (!initialized) {
+        initialized = true;
+        const char* env = getenv("VC_SYNC_TEST");
+        if (env == NULL || *env == '\0') {
+            return;
+        }
+        char path[512];
+        strncpy(path, env, sizeof(path) - 1);
+        path[sizeof(path) - 1] = '\0';
+        char* comma = strchr(path, ',');
+        if (comma != NULL) {
+            *comma++ = '\0';
+            frames = atoi(comma);
+            comma = strchr(comma, ',');
+            if (comma != NULL) {
+                dump_frame = atoi(comma + 1);
+            }
+        }
+        fp = fopen(path, "w");
+    }
+    if (fp == NULL) {
+        return;
+    }
+
+    Compute_Game_CRC();
+    CRC[Frame & 0x001f] = GameCRC;
+    fprintf(fp, "%d %08x\n", Frame, (unsigned)GameCRC);
+    if (Frame == dump_frame) {
+        Print_CRCs(NULL);
+    }
+    if (Frame >= frames) {
+        fclose(fp);
+        exit(0);
+    }
+}
+
+/***************************************************************************
  * Queue_AI_Normal -- Process all queued events.                           *
  *                                                                         *
  * This is the "normal" version of the queue management routine.  It does 	*
@@ -405,6 +459,8 @@ static void Queue_AI_Normal(void)
     //	Clean out the DoList
     //------------------------------------------------------------------------
     Clean_DoList(NULL);
+
+    Sync_Test_Frame();
 
 } /* end of Queue_AI_Normal */
 
@@ -1043,7 +1099,7 @@ static RetcodeType Wait_For_Players(int first_time,
             Map.Render();
         }
 
-        Frame_Limiter(FrameLimitFlags::FL_NO_BLOCK);
+        Frame_Limiter(FL_NO_BLOCK);
     } /* end of while */
 
     //------------------------------------------------------------------------
@@ -1494,7 +1550,7 @@ static int Send_Packets(ConnManClass* net, char* multi_packet_buf, int multi_pac
  *=========================================================================*/
 static void Send_FrameSync(ConnManClass* net, int cmd_count)
 {
-    EventClass packet{};
+    EventClass packet;
 
     //------------------------------------------------------------------------
     //	Build a frame-sync event to send.  FRAMESYNC packets contain a
@@ -1517,7 +1573,9 @@ static void Send_FrameSync(ConnManClass* net, int cmd_count)
     // Send the event.  For modem, this just sends to the other player;
     // for network, it sends to everyone we're connected to.
     //------------------------------------------------------------------------
-    net->Send_Private_Message(&packet, (offsetof(EventClass, Data) + size_of(EventClass, Data.FrameInfo)), 0);
+    unsigned char wire[NETWIRE_EVENT_FULL];
+    Net_Put_Event(wire, packet);
+    net->Send_Private_Message(wire, NETWIRE_EVENT_HEADER + NETWIRE_FRAMEINFO, 0);
 
     return;
 
@@ -1569,11 +1627,14 @@ static RetcodeType Process_Receive_Packet(ConnManClass* net,
     int index;
     RetcodeType retcode = RC_NORMAL;
     int i;
+    EventClass header;
 
     //------------------------------------------------------------------------
-    //	Get an event ptr to the incoming message
+    //	Decode the packet's FRAMEINFO / FRAMESYNC header (PC wire format)
     //------------------------------------------------------------------------
-    event = (EventClass*)multi_packet_buf;
+    memset(&header, 0, sizeof(header));
+    Net_Get_Event(multi_packet_buf, header);
+    event = &header;
 
     //------------------------------------------------------------------------
     //	Get the index of the sender
@@ -2085,76 +2146,50 @@ static void Stop_Game(void)
 static int Build_Send_Packet(void* buf, int bufsize, int frame_delay, int num_cmds, int cap)
 {
     int size = 0;
-    EventClass* finfo;
+    EventClass finfo;
 
     //------------------------------------------------------------------------
-    // All events start with a FRAMEINFO event; fill this part in.
+    // All packets start with a FRAMEINFO event, sent in the PC wire format
+    // (tiberiandawn/netwire.h) like everything else in the packet.
     //------------------------------------------------------------------------
-    //........................................................................
-    // Set the event type
-    //........................................................................
-    finfo = (EventClass*)buf;
-    finfo->Type = EventClass::FRAMEINFO;
-    //........................................................................
-    // Set the frame to execute this event on; this is protocol-specific
-    //........................................................................
+    memset(&finfo, 0, sizeof(finfo));
+    finfo.Type = EventClass::FRAMEINFO;
     if (CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
-        finfo->Frame = ((Frame + frame_delay + (FrameSendRate - 1)) / FrameSendRate) * FrameSendRate;
+        finfo.Frame = ((Frame + frame_delay + (FrameSendRate - 1)) / FrameSendRate) * FrameSendRate;
     } else {
-        finfo->Frame = Frame + frame_delay;
+        finfo.Frame = Frame + frame_delay;
     }
-    //........................................................................
-    // Fill in the rest of the event
-    //........................................................................
-    finfo->ID = Houses.ID(PlayerPtr);
-    finfo->MPlayerID = MPlayerLocalID;
-    finfo->Data.FrameInfo.CRC = GameCRC;
-    finfo->Data.FrameInfo.CommandCount = num_cmds;
-    finfo->Data.FrameInfo.Delay = frame_delay;
+    finfo.ID = Houses.ID(PlayerPtr);
+    finfo.MPlayerID = MPlayerLocalID;
+    finfo.Data.FrameInfo.CRC = GameCRC;
+    finfo.Data.FrameInfo.CommandCount = num_cmds;
+    finfo.Data.FrameInfo.Delay = frame_delay;
+    Net_Put_Event(buf, finfo);
 
     //------------------------------------------------------------------------
-    // Initialize the # of bytes processed; this is protocol-specific
+    // Initialize the # of bytes processed; this is protocol-dependent.
     //------------------------------------------------------------------------
     if (CommProtocol == COMM_PROTOCOL_SINGLE_NO_COMP) {
-        size += sizeof(EventClass);
+        size += NETWIRE_EVENT_FULL;
     } else {
-        size += (offsetof(EventClass, Data) + size_of(EventClass, Data.FrameInfo));
+        size += NETWIRE_EVENT_HEADER + NETWIRE_FRAMEINFO;
     }
 
     //------------------------------------------------------------------------
-    //	Transfer all events from the OutList into the DoList, building our
-    //	packet while we go.
+    // Add all events to the packet, following the FRAMEINFO event.
     //------------------------------------------------------------------------
     switch (CommProtocol) {
-    //.....................................................................
-    // COMM_PROTOCOL_SINGLE_NO_COMP:
-    // We'll send at least a FRAMEINFO every single frame, no compression
-    //.....................................................................
     case (COMM_PROTOCOL_SINGLE_NO_COMP):
         size = Add_Uncompressed_Events(buf, bufsize, frame_delay, size, cap);
         break;
-
-    //.....................................................................
-    // COMM_PROTOCOL_SINGLE_E_COMP:
-    //   Compress a group of packets into our send buffer; send out
-    //   compressed packets every frame.
-    // COMM_PROTOCOL_MULTI_E_COMP:
-    //   Compress a group of packets into our send buffer; send out
-    //   compressed packets every 'n' frames.
-    //.....................................................................
     case (COMM_PROTOCOL_SINGLE_E_COMP):
     case (COMM_PROTOCOL_MULTI_E_COMP):
         size = Add_Compressed_Events(buf, bufsize, frame_delay, size, cap);
         break;
-
-    //.....................................................................
-    // Default: We have no idea what to do, so do nothing.
-    //.....................................................................
     default:
         size = 0;
         break;
     }
-
     return (size);
 
 } /* end of Build_Send_Packet */
@@ -2181,54 +2216,26 @@ static int Build_Send_Packet(void* buf, int bufsize, int frame_delay, int num_cm
 static int Add_Uncompressed_Events(void* buf, int bufsize, int frame_delay, int size, int cap)
 {
     int num = 0; // # of events processed
-    int ev_size; // size of event we're adding
 
-    //------------------------------------------------------------------------
-    // Loop until there are no more events, or we've processed our max # of
-    // events, or the buffer is full.
-    //------------------------------------------------------------------------
     while (OutList.Count && (num < cap)) {
-        ev_size = sizeof(EventClass);
-        //.....................................................................
-        // Will the next event exceed the size of the buffer?  If so, break.
-        //.....................................................................
-        if ((size + ev_size) > bufsize) {
+        if ((size + NETWIRE_EVENT_FULL) > bufsize) {
             return (size);
         }
 
-        //.....................................................................
-        // Set the event's frame delay
-        //.....................................................................
         OutList.First().Frame = Frame + frame_delay;
-
-        //.....................................................................
-        // Set the event's ID
-        //.....................................................................
         OutList.First().ID = Houses.ID(PlayerPtr);
         OutList.First().MPlayerID = MPlayerLocalID;
-
-        //.....................................................................
-        // Transfer the event in OutList to DoList, un-queue the OutList
-        // event.  If the DoList is full, stop transferring immediately.
-        //.....................................................................
         OutList.First().IsExecuted = 0;
+
         if (!DoList.Add(OutList.First())) {
             return (size);
         }
 
-        //.....................................................................
-        // Add event to the send packet
-        //.....................................................................
-        memcpy(((char*)buf) + size, &OutList.First(), sizeof(EventClass));
-        size += sizeof(EventClass);
-
-        //.....................................................................
-        // Increment our event counter; delete the last event from the queue
-        //.....................................................................
+        Net_Put_Event(((char*)buf) + size, OutList.First());
+        size += NETWIRE_EVENT_FULL;
         num++;
         OutList.Next();
     }
-
     return (size);
 
 } // end of Add_Uncompressed_Events
@@ -2254,220 +2261,84 @@ static int Add_Uncompressed_Events(void* buf, int bufsize, int frame_delay, int 
  *=========================================================================*/
 static int Add_Compressed_Events(void* buf, int bufsize, int frame_delay, int size, int cap)
 {
-    int num = 0;                     // # of events processed
-    EventClass::EventType eventtype; // type of event being compressed
-    EventClass prevevent{};          // last event processed
-    int datasize;                    // size of element plucked from event union
-    int storedsize;                  // actual # bytes stored from event
-    unsigned char* unitsptr = NULL;  // ptr to buffer pos to store mega. rep count
-    unsigned char numunits = 0;      // megamission rep count value
-    bool missiondup = false;         // flag: is this event a megamission repeat?
+    unsigned char* wire = (unsigned char*)buf;
+    int num = 0;                    // # of events processed
+    EventClass prevevent;           // last event processed
+    unsigned char* unitsptr = NULL; // ptr to buffer pos to store mega. rep count
+    unsigned char numunits = 0;     // megamission rep count value
 
     //------------------------------------------------------------------------
-    // Loop until there are no more events, we've processed our max # of
-    // events, or the buffer is full.
+    // Events are stored as their type followed by the type's payload (PC
+    // wire format, see netwire.h). MegaMissions are stored as:
+    //   EventType
+    //   Rep Count
+    //   MegaMission structure (event # 1 only)
+    //   Whom #2
+    //   ...
+    //   Whom #n
+    // when consecutive MegaMissions share Mission, Target & Destination.
     //------------------------------------------------------------------------
     while (OutList.Count && (num < cap)) {
-        eventtype = OutList.First().Type;
-        datasize = EventClass::EventLength[eventtype];
-        //.....................................................................
-        // For a variable-sized event, pull the size from the event; otherwise,
-        // the size will be the data element size plus the event type value.
-        //.....................................................................
-        storedsize = datasize + sizeof(EventClass::EventType);
+        EventClass& event = OutList.First();
+        int eventtype = event.Type;
+        int datasize = Net_Event_Payload_Length(eventtype);
+        int storedsize = NETWIRE_EVENT_TYPE + datasize;
+        bool missiondup = false; // is this event a megamission repeat?
+        bool newrun = false;     // does this event start a megamission run?
 
-        //.....................................................................
-        // MegaMission compression:  MegaMissions are stored as:
-        //   EventType
-        //   Rep Count
-        //   MegaMission structure (event # 1 only)
-        //   Whom #2
-        //   Whom #3
-        //   Whom #4
-        //   ...
-        //   Whom #n
-        //.....................................................................
-        if (prevevent.Type == EventClass::MEGAMISSION) {
-            //..................................................................
-            // If previous & current events are both MegaMissions:
-            //..................................................................
-            if (eventtype == EventClass::MEGAMISSION) {
-                //...............................................................
-                // If the Mission, Target, & Destination are the same, compress
-                // the events into one:
-                // - Change datasize to the size of the 'Whom' field only
-                // - set total # bytes to store to the size of the 'Whom' only
-                // - increment the MegaMission rep count
-                // - set the MegaMission rep flag
-                //...............................................................
-                if (OutList.First().Data.MegaMission.Mission == prevevent.Data.MegaMission.Mission
-                    && OutList.First().Data.MegaMission.Target == prevevent.Data.MegaMission.Target
-                    && OutList.First().Data.MegaMission.Destination == prevevent.Data.MegaMission.Destination) {
-
-                    datasize = sizeof(prevevent.Data.MegaMission.Whom);
-                    storedsize = datasize;
-                    numunits++;
-                    missiondup = true;
-                }
-                //...............................................................
-                // Data doesn't match; start a new run of MegaMissions:
-                // - Store previous MegaMission rep count
-                // - Init 'unitsptr' to buffer pos after next EventType
-                // - set total # bytes to store to 'datasize' + sizeof(EventType) +
-                //   sizeof (numunits)
-                // - init the MegaMission rep count to 1
-                // - clear the MegaMission rep flag
-                //...............................................................
-                else {
-                    *unitsptr = numunits;
-                    unitsptr = ((unsigned char*)buf) + size + sizeof(EventClass::EventType);
-                    storedsize += sizeof(numunits);
-                    numunits = 1;
-                    missiondup = false;
-                }
-            }
-            //..................................................................
-            // Previous event was a MegaMission, but this one isn't: end the
-            // run of MegaMissions:
-            // - Store previous MegaMission rep count
-            // - Clear variables
-            //..................................................................
-            else {
-                *unitsptr = numunits; // save # events in our run
-                unitsptr = NULL;      // init other values
-                numunits = 0;
-                missiondup = false;
+        if (eventtype == EventClass::MEGAMISSION) {
+            if (prevevent.Type == EventClass::MEGAMISSION
+                && event.Data.MegaMission.Mission == prevevent.Data.MegaMission.Mission
+                && event.Data.MegaMission.Target == prevevent.Data.MegaMission.Target
+                && event.Data.MegaMission.Destination == prevevent.Data.MegaMission.Destination) {
+                datasize = NETWIRE_TARGET;
+                storedsize = datasize;
+                missiondup = true;
+            } else {
+                storedsize += 1;
+                newrun = true;
             }
         }
 
-        //.....................................................................
-        // The previous event is not a MEGAMISSION but the current event is:
-        // Set up a new run of MegaMissions:
-        // - Init 'unitsptr' to buffer pos after next EventType
-        // - set total # bytes to store to 'datasize' + sizeof(EventType) +
-        //   sizeof (numunits)
-        // - init the MegaMission rep count to 1
-        // - clear the MegaMission rep flag
-        //.....................................................................
-        else if (eventtype == EventClass::MEGAMISSION) {
-            unitsptr = ((unsigned char*)buf) + size + sizeof(EventClass::EventType);
-            storedsize += sizeof(numunits);
-            numunits = 1;
-            missiondup = false;
-        }
-
-        //.....................................................................
-        // Will the next event exceed the size of the buffer?  If so,
-        // stop compressing.
-        //.....................................................................
-        if ((size + storedsize) > bufsize)
+        if ((size + storedsize) > bufsize) {
             break;
+        }
 
-        //.....................................................................
-        // Set the event's frame delay (this is protocol-dependent)
-        //.....................................................................
         if (CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
-            OutList.First().Frame = ((Frame + frame_delay + (FrameSendRate - 1)) / FrameSendRate) * FrameSendRate;
+            event.Frame = ((Frame + frame_delay + (FrameSendRate - 1)) / FrameSendRate) * FrameSendRate;
         } else {
-            OutList.First().Frame = Frame + frame_delay;
+            event.Frame = Frame + frame_delay;
         }
+        event.ID = Houses.ID(PlayerPtr);
+        event.MPlayerID = MPlayerLocalID;
+        event.IsExecuted = 0;
 
-        //.....................................................................
-        // Set the event's ID
-        //.....................................................................
-        OutList.First().ID = Houses.ID(PlayerPtr);
-        OutList.First().MPlayerID = MPlayerLocalID;
-
-        //.....................................................................
-        // Transfer the event in OutList to DoList, un-queue the OutList event.
-        // If the DoList is full, stop transferring immediately.
-        //.....................................................................
-        OutList.First().IsExecuted = 0;
-        if (!DoList.Add(OutList.First())) {
+        if (!DoList.Add(event)) {
             break;
         }
 
-        //---------------------------------------------------------------------
-        // Compress the event into the send packet buffer
-        //---------------------------------------------------------------------
-        switch (eventtype) {
-        //..................................................................
-        // RESPONSE_TIME: just use the Delay field of the FrameInfo union
-        //..................................................................
-        case (EventClass::RESPONSE_TIME):
-
-            *(EventClass::EventType*)(((char*)buf) + size) = eventtype;
-
-            memcpy(
-                ((char*)buf) + size + sizeof(EventClass::EventType), &OutList.First().Data.FrameInfo.Delay, datasize);
-
-            size += (datasize + sizeof(EventClass::EventType));
-            break;
-
-        //..................................................................
-        // MEGAMISSION:
-        //..................................................................
-        case (EventClass::MEGAMISSION):
-            //...............................................................
-            // Repeated mission in a run:
-            //   - Update the rep count (in case we break out)
-            //   - Copy the Whom field only
-            //...............................................................
-            if (missiondup) {
+        if (missiondup) {
+            numunits++;
+            *unitsptr = numunits;
+            Net_Put_Target(wire + size, event.Data.MegaMission.Whom);
+            size += NETWIRE_TARGET;
+        } else {
+            wire[size] = (unsigned char)eventtype;
+            size += NETWIRE_EVENT_TYPE;
+            if (newrun) {
+                numunits = 1;
+                unitsptr = wire + size;
                 *unitsptr = numunits;
-
-                memcpy(((char*)buf) + size, &OutList.First().Data.MegaMission.Whom, datasize);
-
-                size += datasize;
+                size += 1;
             }
-            //...............................................................
-            // 1st mission in a run:
-            //   - Init the rep count (in case we break out)
-            //   - Set the EventType
-            //   - Copy the MegaMission structure, leaving room for 'numunits'
-            //...............................................................
-            else {
-                *unitsptr = numunits;
-
-                *(EventClass::EventType*)(((char*)buf) + size) = eventtype;
-
-                memcpy(((char*)buf) + size + sizeof(EventClass::EventType) + sizeof(numunits),
-                       &OutList.First().Data.MegaMission,
-                       datasize);
-
-                size += (datasize + sizeof(EventClass::EventType) + sizeof(numunits));
-            }
-            break;
-
-        //..................................................................
-        // Default case: Just copy over the data field from the union
-        //..................................................................
-        default:
-            *(EventClass::EventType*)(((char*)buf) + size) = eventtype;
-
-            memcpy(((char*)buf) + size + sizeof(EventClass::EventType), &OutList.First().Data, datasize);
-
-            size += (datasize + sizeof(EventClass::EventType));
-
-            break;
+            Net_Put_Event_Payload(wire + size, event);
+            size += datasize;
         }
 
-        //---------------------------------------------------------------------
-        // update # events processed
-        //---------------------------------------------------------------------
         num++;
-
-        //---------------------------------------------------------------------
-        // Update 'prevevent'
-        //---------------------------------------------------------------------
-        memcpy(&prevevent, &OutList.First(), sizeof(EventClass));
-
-        //---------------------------------------------------------------------
-        // Go to the next event to process
-        //---------------------------------------------------------------------
+        memcpy(&prevevent, &event, sizeof(EventClass));
         OutList.Next();
     }
-
     return (size);
 
 } // end of Add_Compressed_Events
@@ -2531,39 +2402,23 @@ static int Extract_Uncompressed_Events(void* buf, int bufsize)
 {
     int count = 0;
     int pos = 0;
-    int leftover = bufsize;
-    EventClass* event;
+    EventClass event;
 
-    //------------------------------------------------------------------------
-    // Loop until there are no more events in the packet
-    //------------------------------------------------------------------------
-    while (leftover >= sizeof(EventClass)) {
-        event = (EventClass*)(((char*)buf) + pos);
-
+    while (bufsize - pos >= NETWIRE_EVENT_FULL) {
+        memset(&event, 0, sizeof(event));
+        Net_Get_Event(((char*)buf) + pos, event);
         //.....................................................................
         // add event to the DoList, only if it's not a FRAMESYNC
-        // (but FRAMEINFO's do get added.)
         //.....................................................................
-        if (event->Type != EventClass::FRAMESYNC) {
-            event->IsExecuted = 0;
-
-            if (!DoList.Add(*event)) {
+        if (event.Type != EventClass::FRAMESYNC) {
+            event.IsExecuted = 0;
+            if (!DoList.Add(event)) {
                 return (-1);
             }
-
-            //..................................................................
-            // Keep count of how many events we add to the queue
-            //..................................................................
             count++;
         }
-
-        //.....................................................................
-        // Point to the next position in the buffer; decrement our 'leftover'
-        //.....................................................................
-        pos += sizeof(EventClass);
-        leftover -= sizeof(EventClass);
+        pos += NETWIRE_EVENT_FULL;
     }
-
     return (count);
 
 } // end of Extract_Uncompressed_Events
@@ -2586,152 +2441,67 @@ static int Extract_Uncompressed_Events(void* buf, int bufsize)
  *=========================================================================*/
 static int Extract_Compressed_Events(void* buf, int bufsize)
 {
-    int pos = 0;                // current buffer parsing position
-    int leftover = bufsize;     // # bytes left to process
-    EventClass* event;          // event ptr for parsing buffer
-    int count = 0;              // # events processed
-    int datasize = 0;           // size of data to copy
-    EventClass eventdata{};     // stores Frame, ID, etc
-    unsigned char numunits = 0; // # units stored in compressed MegaMissions
-                                // int lasteventtype=0;
+    const unsigned char* wire = (const unsigned char*)buf;
+    int pos = 0;          // current buffer parsing position
+    int count = 0;        // # events processed
+    EventClass eventdata; // stores Frame, ID, etc
 
     //------------------------------------------------------------------------
-    // Assume the first event is a FRAMEINFO event
-    // Init 'datasize' to the amount of data to copy, minus the EventType value
-    // For the 1st packet only, this will include all info before the Data
-    // union, plus the size of the FrameInfo structure, minus the EventType size.
+    // The packet starts with a FRAMEINFO header whose Frame, ID & MPlayerID
+    // apply to all the events after it; see Add_Compressed_Events for the
+    // format.
     //------------------------------------------------------------------------
-    datasize = (offsetof(EventClass, Data) + size_of(EventClass, Data.FrameInfo)) - sizeof(EventClass::EventType);
-    event = (EventClass*)(((char*)buf) + pos);
+    memset(&eventdata, 0, sizeof(eventdata));
+    while (pos + NETWIRE_EVENT_TYPE <= bufsize) {
+        int type = wire[pos];
+        int numunits = 1;
 
-    while ((unsigned)leftover >= (datasize + sizeof(EventClass::EventType))) {
-        //.....................................................................
-        // add event to the DoList, only if it's not a FRAMESYNC
-        // (but FRAMEINFO's do get added.)
-        //.....................................................................
-        if (event->Type != EventClass::FRAMESYNC) {
-            //..................................................................
-            // initialize the common data from the FRAMEINFO event
-            // keeping IsExecuted 0
-            //..................................................................
-            if (event->Type == EventClass::FRAMEINFO) {
-                eventdata.Frame = event->Frame;
-                eventdata.ID = event->ID;
-                eventdata.MPlayerID = event->MPlayerID;
-
-                //...............................................................
-                // Adjust position past the common data
-                //...............................................................
-                pos += (offsetof(EventClass, Data) - sizeof(EventClass::EventType));
-                leftover -= (offsetof(EventClass, Data) - sizeof(EventClass::EventType));
-            }
-            //..................................................................
-            // if MEGAMISSION event get the number of units (events to generate)
-            //..................................................................
-            else if (event->Type == EventClass::MEGAMISSION) {
-                numunits = *(((unsigned char*)buf) + pos + sizeof(eventdata.Type));
-                pos += sizeof(numunits);
-                leftover -= sizeof(numunits);
-            }
-
-            //..................................................................
-            // clear the union data portion of the event
-            //..................................................................
-            memset(&eventdata.Data, 0, sizeof(eventdata.Data));
-            eventdata.Type = event->Type;
-            datasize = EventClass::EventLength[eventdata.Type];
-
-            switch (eventdata.Type) {
-            case (EventClass::RESPONSE_TIME):
-                memcpy(&eventdata.Data.FrameInfo.Delay, ((char*)buf) + pos + sizeof(EventClass::EventType), datasize);
+        if (type == EventClass::FRAMESYNC) {
+            pos += NETWIRE_EVENT_HEADER + NETWIRE_FRAMEINFO;
+            continue;
+        }
+        if (type == EventClass::FRAMEINFO) {
+            if (pos + NETWIRE_EVENT_HEADER > bufsize) {
                 break;
-
-            case (EventClass::MEGAMISSION):
-                memcpy(&eventdata.Data.MegaMission, ((char*)buf) + pos + sizeof(EventClass::EventType), datasize);
-
-                if (numunits > 1) {
-                    pos += (datasize + sizeof(EventClass::EventType));
-                    leftover -= (datasize + sizeof(EventClass::EventType));
-                    datasize = sizeof(eventdata.Data.MegaMission.Whom);
-
-                    while (numunits) {
-                        if (!DoList.Add(eventdata)) {
-                            return (-1);
-                        }
-
-                        //......................................................
-                        // Keep count of how many events we add to the queue
-                        //......................................................
-                        count++;
-                        numunits--;
-                        memcpy(&eventdata.Data.MegaMission.Whom, ((char*)buf) + pos, datasize);
-
-                        //......................................................
-                        // if one unit left fall thru to normal code
-                        //......................................................
-                        if (numunits == 1) {
-                            datasize -= sizeof(EventClass::EventType);
-                            break;
-                        } else {
-                            pos += datasize;
-                            leftover -= datasize;
-                        }
-                    }
+            }
+            Net_Get_Event_Header(wire + pos, eventdata);
+            eventdata.IsExecuted = 0;
+            pos += NETWIRE_EVENT_HEADER;
+        } else {
+            pos += NETWIRE_EVENT_TYPE;
+            if (type == EventClass::MEGAMISSION) {
+                if (pos >= bufsize) {
+                    break;
                 }
-                break;
-
-            default:
-                memcpy(&eventdata.Data, ((char*)buf) + pos + sizeof(EventClass::EventType), datasize);
-                break;
+                numunits = wire[pos++];
             }
+        }
 
-            char flip[128];
-            sprintf(flip, "C&C95 - Adding event type %d to queue\n", eventdata.Type);
-            CCDebugString(flip);
+        int datasize = Net_Event_Payload_Length(type);
+        if (pos + datasize > bufsize) {
+            break;
+        }
+        eventdata.Type = (EventClass::EventType)type;
+        Net_Get_Event_Payload(wire + pos, eventdata);
+        pos += datasize;
 
-            // if (lasteventtype == 11){
-            //	break;
-            //}
+        if (!DoList.Add(eventdata)) {
+            return (-1);
+        }
+        count++;
 
-            // lasteventtype = (int) eventdata.Type;
-
+        //.....................................................................
+        // A MegaMission run: the same mission for the next Whom's
+        //.....................................................................
+        for (; type == EventClass::MEGAMISSION && numunits > 1 && pos + NETWIRE_TARGET <= bufsize; numunits--) {
+            eventdata.Data.MegaMission.Whom = Net_Get_Target(wire + pos);
+            pos += NETWIRE_TARGET;
             if (!DoList.Add(eventdata)) {
                 return (-1);
             }
-
-            //..................................................................
-            // Keep count of how many events we add to the queue
-            //..................................................................
             count++;
-
-            pos += (datasize + sizeof(EventClass::EventType));
-            leftover -= (datasize + sizeof(EventClass::EventType));
-
-            if (leftover) {
-                event = (EventClass*)(((char*)buf) + pos);
-                datasize = EventClass::EventLength[event->Type];
-                if (event->Type == EventClass::MEGAMISSION) {
-                    datasize += sizeof(numunits);
-                }
-            }
-        }
-        //.....................................................................
-        // FRAMESYNC event: This >should< be the only event in the buffer,
-        // and it will be uncompressed.
-        //.....................................................................
-        else {
-            pos += (datasize + sizeof(EventClass::EventType));
-            leftover -= (datasize + sizeof(EventClass::EventType));
-            event = (EventClass*)(((char*)buf) + pos);
-
-            //..................................................................
-            // size of FRAMESYNC event - EventType size
-            //..................................................................
-            datasize =
-                (offsetof(EventClass, Data) + size_of(EventClass, Data.FrameInfo)) - sizeof(EventClass::EventType);
         }
     }
-
     return (count);
 
 } // end of Extract_Compressed_Events

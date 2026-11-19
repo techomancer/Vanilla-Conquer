@@ -401,7 +401,7 @@ FireDataType TurretClass::Fire_Data(int which) const
         break;
     }
 
-    return {coord, dist};
+    { FireDataType fd = {coord, dist}; return fd; }
 }
 
 COORDINATE TurretClass::Fire_Coord(int which) const
@@ -530,7 +530,7 @@ DirType TurretClass::Fire_Direction(void) const
             int diff = MIN(diff1, diff2);
             int adj = Fixed_To_Cardinal(ABS(SecondaryFacing.Difference(DIR_N)), 64 - diff);
             if (SecondaryFacing.Difference(DIR_N) < 0) {
-                return (DirType)(SecondaryFacing - (DirType)adj);
+                return (DirType)((DirType)SecondaryFacing - (DirType)adj);
             } else {
                 return (DirType)(SecondaryFacing + (DirType)adj);
             }

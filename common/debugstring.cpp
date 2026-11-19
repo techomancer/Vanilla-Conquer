@@ -84,3 +84,58 @@ void Debug_String_File(const char* file)
 
     DebugState.File = fopen(file, "w");
 }
+
+#if defined(__sgi) && !defined(__GNUC__) && !defined(__clang__) && (defined(_DEBUG) || defined(VC_LOGGING))
+/*
+** MIPSpro: DBG_* are functions (no variadic macros), see debugstring.h.
+*/
+#ifndef LOGGING_LEVEL
+#define LOGGING_LEVEL 5
+#endif
+
+static void Debug_String_VLog(unsigned level, const char* fmt, va_list args)
+{
+    static const char* levels[] = {"NONE", "FATAL", "ERROR", "WARN", "INFO", "DEBUG", "TRACE"};
+
+    if (level > LOGGING_LEVEL) {
+        return;
+    }
+    if (DebugState.File != nullptr) {
+        va_list copy;
+        va_copy(copy, args);
+        fprintf(DebugState.File, "%-5s: ", levels[level]);
+        vfprintf(DebugState.File, fmt, copy);
+        fprintf(DebugState.File, "\n");
+        fflush(DebugState.File);
+        va_end(copy);
+    }
+    fprintf(stderr, "%-5s: ", levels[level]);
+    vfprintf(stderr, fmt, args);
+    fprintf(stderr, "\n");
+    fflush(stderr);
+}
+
+#define DBG_FUNCTION(name, level)                                                                                      \
+    void name(const char* fmt, ...)                                                                                    \
+    {                                                                                                                  \
+        va_list args;                                                                                                  \
+        va_start(args, fmt);                                                                                           \
+        Debug_String_VLog(level, fmt, args);                                                                           \
+        va_end(args);                                                                                                  \
+    }
+
+DBG_FUNCTION(DBG_TRACE, 6)
+DBG_FUNCTION(DBG_LOG, 5)
+DBG_FUNCTION(DBG_INFO, 4)
+DBG_FUNCTION(DBG_WARN, 3)
+DBG_FUNCTION(DBG_ERROR, 2)
+
+void DBG_FATAL(const char* fmt, ...)
+{
+    va_list args;
+    va_start(args, fmt);
+    Debug_String_VLog(1, fmt, args);
+    va_end(args);
+    exit(1);
+}
+#endif

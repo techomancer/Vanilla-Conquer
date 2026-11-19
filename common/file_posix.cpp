@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include <limits.h>
 #include <fnmatch.h>
+#include <ctype.h>
 
 class Find_File_Data_Posix : public Find_File_Data
 {
@@ -76,7 +77,21 @@ bool Find_File_Data_Posix::FindNextWithFilter()
         if (DirEntry == nullptr) {
             return false;
         }
-        if (fnmatch(FileFilter, DirEntry->d_name, FNM_PATHNAME | FNM_CASEFOLD) == 0) {
+        int res;
+#ifndef FNM_CASEFOLD
+        char pattern[PATH_MAX];
+        char name[PATH_MAX];
+        strncpy(pattern, FileFilter, PATH_MAX);
+        pattern[PATH_MAX - 1] = '\0';
+        for (char* p = pattern; *p; ++p) *p = tolower((unsigned char)*p);
+        strncpy(name, DirEntry->d_name, PATH_MAX);
+        name[PATH_MAX - 1] = '\0';
+        for (char* p = name; *p; ++p) *p = tolower((unsigned char)*p);
+        res = fnmatch(pattern, name, FNM_PATHNAME);
+#else
+        res = fnmatch(FileFilter, DirEntry->d_name, FNM_PATHNAME | FNM_CASEFOLD);
+#endif
+        if (res == 0) {
             strcpy(FullName, DirName);
             strcat(FullName, DirEntry->d_name);
             break;

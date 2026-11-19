@@ -34,6 +34,7 @@
 
 #ifndef TRIGTYPE_H
 #define TRIGTYPE_H
+#include "common/enumbase.h"
 
 #include "tevent.h"
 #include "taction.h"
@@ -44,7 +45,7 @@ class TriggerClass;
 **	There can be multiple trigger events and trigger actions. This enumeration is used to
 **	indicate if there are multiple events/actions and what their relationship is.
 */
-typedef enum MultiStyleType : unsigned char
+typedef enum MultiStyleType ENUM_BASE(unsigned char)
 {
     MULTI_ONLY,  // "Only" main trigger action/event?
     MULTI_AND,   // "And" secondary trigger action/event?
@@ -57,7 +58,7 @@ class TriggerTypeClass : public AbstractTypeClass
 public:
     unsigned IsActive : 1;
 
-    typedef enum PersistantType : unsigned char
+    typedef enum PersistantType ENUM_BASE(unsigned char)
     {
         VOLATILE = 0,
         SEMIPERSISTANT = 1,

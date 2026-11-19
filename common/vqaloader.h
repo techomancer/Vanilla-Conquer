@@ -192,21 +192,37 @@ typedef struct _VQAData
     int MemUsed;
 } VQAData;
 
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct _VQASND1Header
 {
     int16_t OutSize;
     int16_t Size;
 } VQASND1Header;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct _VQASN2JHeader
 {
     int16_t StepIndex;
     int32_t Predictor;
 } VQASN2JHeader;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 int VQA_Open(VQAHandle* handle, const char* filename, VQAConfig* config);
 void VQA_Close(VQAHandle* handle);

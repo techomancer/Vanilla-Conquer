@@ -57,8 +57,8 @@ protected:
     SHAEngine SHA;
 
 private:
-    SHAPipe(SHAPipe& rvalue) = delete;
-    SHAPipe& operator=(SHAPipe const& pipe) = delete;
+    SHAPipe(SHAPipe& rvalue);
+    SHAPipe& operator=(SHAPipe const& pipe);
 };
 
 #endif

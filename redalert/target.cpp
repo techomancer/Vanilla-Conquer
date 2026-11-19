@@ -95,7 +95,7 @@ TargetClass::TargetClass(CellClass const* ptr)
 
 CellClass* xTargetClass::As_Cell(void) const
 {
-    if (Target.Sub.Exponent == RTTI_CELL) {
+    if ((unsigned)Target.Sub.Exponent == RTTI_CELL) {
         return (&Map[(CELL)Target.Sub.Mantissa]);
     }
     return (NULL);

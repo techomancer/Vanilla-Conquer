@@ -1,0 +1,9 @@
+TYPE VanillaRAExecutable
+    MATCH       tag == 0x56435241;
+    LEGEND      Red Alert (Vanilla Conquer)
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER $REST
+    CMD ALTOPEN launch -c $LEADER
+    ICON        {
+        include("iconlib/vanillara.fti");
+    }

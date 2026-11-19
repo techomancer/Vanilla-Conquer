@@ -3316,15 +3316,15 @@ int DisplayClass::TacticalClass::Action(unsigned flags, KeyNumType& key)
                 }
             }
 
-            if (Map.IsTargettingMode == SPC_ION_CANNON) {
+            if ((unsigned)Map.IsTargettingMode == SPC_ION_CANNON) {
                 action = ACTION_ION;
             }
 
-            if (Map.IsTargettingMode == SPC_NUCLEAR_BOMB) {
+            if ((unsigned)Map.IsTargettingMode == SPC_NUCLEAR_BOMB) {
                 action = ACTION_NUKE_BOMB;
             }
 
-            if (Map.IsTargettingMode == SPC_AIR_STRIKE) {
+            if ((unsigned)Map.IsTargettingMode == SPC_AIR_STRIKE) {
                 action = ACTION_AIR_STRIKE;
             }
 

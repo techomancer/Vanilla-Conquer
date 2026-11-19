@@ -693,7 +693,7 @@ bool DriveClass::While_Moving(void)
                             Per_Cell_Process(true);
                             if (Start_Driver(c)) {
                                 Set_Speed(oldspeed);
-                                memcpy(&Path[0], &Path[1], CONQUER_PATH_MAX - 1);
+                                memmove(&Path[0], &Path[1], (CONQUER_PATH_MAX - 1) * sizeof(Path[0]));
                                 Path[CONQUER_PATH_MAX - 1] = FACING_NONE;
                             } else {
                                 Path[0] = FACING_NONE;
@@ -1244,12 +1244,12 @@ bool DriveClass::Start_Of_Move(void)
                             return (true);
                         }
                     } else {
-                        memmove(&Path[0], &Path[2], CONQUER_PATH_MAX - 2);
+                        memmove(&Path[0], &Path[2], (CONQUER_PATH_MAX - 2) * sizeof(Path[0]));
                         Path[CONQUER_PATH_MAX - 2] = FACING_NONE;
                         IsPlanningToLook = true;
                     }
                 } else {
-                    memmove(&Path[0], &Path[1], CONQUER_PATH_MAX - 1);
+                    memmove(&Path[0], &Path[1], (CONQUER_PATH_MAX - 1) * sizeof(Path[0]));
                 }
                 Path[CONQUER_PATH_MAX - 1] = FACING_NONE;
             }
@@ -1503,7 +1503,7 @@ void DriveClass::Fixup_Path(PathType* path)
     */
     if (ok) {
         if (path->Length <= 1) {
-            movmem(&stage[0], path->Command, MAX(counter, 1));
+            movmem(&stage[0], path->Command, MAX(counter, 1) * sizeof(FacingType));
             path->Length = counter;
         } else {
 
@@ -1523,8 +1523,8 @@ void DriveClass::Fixup_Path(PathType* path)
             **	insert the rest now.
             */
             if (counter) {
-                movmem(&path->Command[0], &path->Command[counter], 40 - counter);
-                movmem(&stage[0], &path->Command[0], counter);
+                movmem(&path->Command[0], &path->Command[counter], (40 - counter) * sizeof(FacingType));
+                movmem(&stage[0], &path->Command[0], counter * sizeof(FacingType));
                 path->Length += counter;
             }
         }

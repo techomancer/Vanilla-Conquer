@@ -42,7 +42,7 @@
 #include "pkstraw.h"
 #include "rndstraw.h"
 #include "blwstraw.h"
-#include <cstring>
+#include <string.h>
 
 /***********************************************************************************************
  * PKStraw::PKStraw -- Initialize the public key straw object.                                 *

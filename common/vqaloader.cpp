@@ -820,6 +820,11 @@ int VQA_LoadFrame(VQAHandle* handle)
 
             iffsize = be32toh(chunk->Size);
             loader->FrameSize += iffsize;
+        } else {
+            // Resuming the audio chunk whose header the call that returned
+            // VQAERR_SLEEPING already read: its size is in the saved header,
+            // not in this call's iffsize.
+            iffsize = be32toh(chunk->Size);
         }
 
         // Sorted by how its commonly in the VQA's

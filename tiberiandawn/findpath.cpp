@@ -723,7 +723,7 @@ PathType* FootClass::Find_Path(CELL dest, FacingType* final_moves, int maxlen, M
                 Mem_Copy(&path, &pleft, sizeof(PathType));
                 pleft.Command = &moves_left[0];
                 pleft.Overlap = LeftOverlap;
-                Mem_Copy(path.Command, pleft.Command, path.Length);
+                Mem_Copy(path.Command, pleft.Command, path.Length * sizeof(FacingType));
                 Mem_Copy(path.Overlap, pleft.Overlap, sizeof(LeftOverlap));
 // MBL 09.30.2019: We hit a runtime bounds crash where END (-1 / 0xFF) was being poked into +1 just past the end of the
 // moves_right[] array; The FacingType moves_left[] and moves_right[] arrays already have MAX_MLIST_SIZE+2 as their
@@ -758,7 +758,7 @@ PathType* FootClass::Find_Path(CELL dest, FacingType* final_moves, int maxlen, M
                 Mem_Copy(&path, &pright, sizeof(PathType));
                 pright.Command = &moves_right[0];
                 pright.Overlap = RightOverlap;
-                Mem_Copy(path.Command, pright.Command, path.Length);
+                Mem_Copy(path.Command, pright.Command, path.Length * sizeof(FacingType));
                 Mem_Copy(path.Overlap, pright.Overlap, sizeof(RightOverlap));
 // MBL 09.30.2019: We hit a runtime bounds crash where END (-1 / 0xFF) was being poked into +1 just past the end of the
 // moves_right[] array; The FacingType moves_left[] and moves_right[] arrays already have MAX_MLIST_SIZE+2 as their
@@ -862,7 +862,7 @@ PathType* FootClass::Find_Path(CELL dest, FacingType* final_moves, int maxlen, M
             len = MIN(len, maxlen);
             if (len > 0) {
                 memcpy(&path.Overlap[0], &which->Overlap[0], sizeof(LeftOverlap));
-                memcpy(&path.Command[0], &which->Command[0], len);
+                memcpy(&path.Command[0], &which->Command[0], len * sizeof(FacingType));
                 path.Length = len;
                 path.Cost = which->Cost;
                 path.LastOverlap = -1;

@@ -10,7 +10,9 @@
 // GNU General Public License along with permitted additional restrictions
 // with this program. If not, see https://github.com/electronicarts/CnC_Remastered_Collection
 #include "xordelta.h"
+#ifndef __sgi
 #include <stdbool.h>
+#endif
 
 #define XOR_SMALL 127
 #define XOR_MED   255

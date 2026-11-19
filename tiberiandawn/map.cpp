@@ -1130,17 +1130,28 @@ bool MapClass::Read_Binary_File(char const* fname, uint32_t* crc)
     cellptr = &Map[0];
     for (i = 0; i < MAP_CELL_TOTAL; i++) {
 #endif
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
         struct
         {
             TemplateType TType;  // Template type.
             unsigned char TIcon; // Template icon number.
         } temp;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
+        unsigned char raw[2]; // the file has one byte each, whatever the enum's size
 
-        if (file.Read(&temp, sizeof(temp)) != sizeof(temp))
+        if (file.Read(raw, sizeof(raw)) != sizeof(raw))
             break;
-        if (temp.TType == (TemplateType)255) {
+        temp.TType = (TemplateType)raw[0];
+        temp.TIcon = raw[1];
+        if (raw[0] == 255) {
             temp.TType = TEMPLATE_NONE;
         }
 
@@ -1304,14 +1315,22 @@ bool MapClass::Write_Binary_Big(char const* root)
     **	Loop through all cells.
     */
     for (i = 0; i < MAP_CELL_TOTAL; i++) {
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
         struct
         {
             CELL Cell;           // cell number on the map.
             TemplateType TType;  // Template type.
             unsigned char TIcon; // Template icon number.
         } temp;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
         /*
         **	To cut down the size of the scenario binary don't save clear tiles.
         **  Read_Binary handles this by initialising the map data with clear tiles for us.

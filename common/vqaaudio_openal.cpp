@@ -17,7 +17,11 @@
 #include <al.h>
 #include <alc.h>
 #include <algorithm>
-#include <chrono>
+#ifdef SDL2_BUILD
+#include <SDL.h>
+#else
+#include <sys/time.h>
+#endif
 
 int AudioFlags;
 int TimerIntCount;
@@ -151,6 +155,20 @@ void VQA_AudioCallback()
                 ALuint buffer;
                 alSourceUnqueueBuffers(audio->OpenALSource, 1, &buffer);
                 Queue_Audio(buffer);
+            }
+
+            // If decoding fell behind (a slow machine, an expensive scaled
+            // window), the source played everything it had and OpenAL stopped
+            // it. Buffers queued after that stay pending until the source is
+            // played again, so restart it or the movie waits on them forever.
+            ALint state;
+            alGetSourcei(audio->OpenALSource, AL_SOURCE_STATE, &state);
+            if (state == AL_STOPPED) {
+                ALint queued_buffers;
+                alGetSourcei(audio->OpenALSource, AL_BUFFERS_QUEUED, &queued_buffers);
+                if (queued_buffers > 0) {
+                    alSourcePlay(audio->OpenALSource);
+                }
             }
         }
     }
@@ -435,9 +453,15 @@ void VQA_SetTimer(VQAHandle* handle, int time, int method)
 
 unsigned VQA_GetTime(VQAHandle* handle)
 {
-    auto now = std::chrono::steady_clock::now().time_since_epoch();
+#ifdef SDL2_BUILD
+    unsigned long long milliseconds = SDL_GetTicks();
+#else
+    struct timeval now;
+    gettimeofday(&now, NULL);
+    unsigned long long milliseconds = (unsigned long long)now.tv_sec * 1000 + now.tv_usec / 1000;
+#endif
     unsigned result_time =
-        unsigned(TickOffset + 60 * (std::chrono::duration_cast<std::chrono::milliseconds>(now).count()) / 1000);
+        unsigned(TickOffset + (60 * milliseconds) / 1000);
 
     return result_time;
 }

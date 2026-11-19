@@ -34,9 +34,33 @@
 
 #ifndef FACE_H
 #define FACE_H
+#include "common/enumbase.h"
 
 // Enumerations of the facing values returned from Desired_Facing().
-typedef enum DirType : unsigned char
+#ifdef ENUM_BASE_UNSUPPORTED
+/*
+** Facing arithmetic relies on DirType wrapping at 256, as in (DirType)(dir + 32)
+** and the DirType operators. An int sized enum would not wrap (and the
+** game would desync from PC builds), so without enum base types DirType is
+** an unsigned char, the values are plain constants and the operators are
+** the built-in ones (wrapping when the result is stored as a DirType).
+*/
+typedef unsigned char DirType;
+enum DirTypeValue /* named: C++98 template arguments, e.g. Random_Pick(DIR_N, DIR_MAX) */
+{
+    DIR_MIN = 0,
+    DIR_N = 0,
+    DIR_NE = 1 << 5,
+    DIR_E = 2 << 5,
+    DIR_SE = 3 << 5,
+    DIR_S = 4 << 5,
+    DIR_SW = 5 << 5,
+    DIR_W = 6 << 5,
+    DIR_NW = 7 << 5,
+    DIR_MAX = 255
+};
+#else
+typedef enum DirType ENUM_BASE(unsigned char)
 {
     DIR_MIN = 0,
     DIR_N = 0,
@@ -67,6 +91,7 @@ inline DirType operator-(DirType f1, int f2)
 {
     return (DirType)(((int)f1 - (int)f2) & 0x00FF);
 }
+#endif
 
 // Function prototypes.
 DirType Desired_Facing8(int x1, int y1, int x2, int y2);

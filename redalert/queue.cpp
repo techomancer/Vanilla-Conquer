@@ -1241,7 +1241,7 @@ static RetcodeType Wait_For_Players(int first_time,
             Map.Render();
         }
 
-        Frame_Limiter(FrameLimitFlags::FL_NO_BLOCK);
+        Frame_Limiter(FL_NO_BLOCK);
     } /* end of while */
 
     //------------------------------------------------------------------------
@@ -1696,7 +1696,7 @@ static int Send_Packets(ConnManClass* net, char* multi_packet_buf, int multi_pac
  *=========================================================================*/
 static void Send_FrameSync(ConnManClass* net, int cmd_count)
 {
-    EventClass packet{};
+    EventClass packet;
 
     //------------------------------------------------------------------------
     //	Build a frame-sync event to send.  FRAMESYNC packets contain a
@@ -2511,7 +2511,7 @@ static int Add_Compressed_Events(void* buf, int bufsize, int frame_delay, int si
 {
     int num = 0;                     // # of events processed
     EventClass::EventType eventtype; // type of event being compressed
-    EventClass prevevent{};          // last event processed
+    EventClass prevevent;          // last event processed
     int datasize;                    // size of element plucked from event union
     int storedsize;                  // actual # bytes stored from event
     unsigned char* unitsptr = NULL;  // ptr to buffer pos to store mega. rep count
@@ -2918,7 +2918,7 @@ static int Extract_Compressed_Events(void* buf, int bufsize)
     EventClass* event;          // event ptr for parsing buffer
     int count = 0;              // # events processed
     int datasize = 0;           // size of data to copy
-    EventClass eventdata{};     // stores Frame, ID, etc
+    EventClass eventdata;     // stores Frame, ID, etc
     unsigned char numunits = 0; // # units stored in compressed MegaMissions
 
     //------------------------------------------------------------------------
@@ -4290,7 +4290,7 @@ void Dump_Packet_Too_Late_Stuff(EventClass* event,
     fprintf(fp, "ID:         %d\n", event->ID);
 
     for (i = 0; i < Session.Players.Count(); i++) {
-        if (event->ID == Session.Players[i]->Player.ID) {
+        if ((unsigned)event->ID == Session.Players[i]->Player.ID) {
             fprintf(fp, "Player's Name: %s", Session.Players[i]->Name);
         }
     }

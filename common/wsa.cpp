@@ -122,7 +122,11 @@ typedef struct
 // NOTE:  The 'total_frames' field is used to differentiate between Amiga and IBM
 // animations.  Amiga animations have the HIGH bit set.
 //
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct
 {
     uint16_t total_frames;
@@ -136,7 +140,11 @@ typedef struct
     uint32_t frame0_end;
     /* unsigned int data_seek_offset, unsigned short frame_size ... */
 } WSA_FileHeaderType;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 #define WSA_FILE_HEADER_SIZE (sizeof(WSA_FileHeaderType) - (2 * sizeof(uint32_t)))
 

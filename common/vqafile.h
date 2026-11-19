@@ -112,7 +112,11 @@ typedef struct _VQAFlipper
     int LastFrameNum;
 } VQAFlipper;
 
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct _VQAHeader
 {
     uint16_t Version;
@@ -153,7 +157,11 @@ typedef struct _VQAHeader
     unsigned int MaxCompressedCBSize;
     unsigned int field_26;
 } VQAHeader;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 typedef struct _VQAHandle
 {

@@ -2,7 +2,7 @@
 #define VIDEO_H
 
 #include "rect.h"
-#include <cstdint>
+#include <stdint.h>
 
 enum GBC_Enum
 {

@@ -312,13 +312,24 @@ int IPXConnClass::Stop_Listening(void)
  *=========================================================================*/
 int IPXConnClass::Send(char* buf, int buflen, void*, int)
 {
+    char wire[1024];
+
+    /*------------------------------------------------------------------------
+    The header goes out in wire byte order; the queued packet stays as it is.
+    ------------------------------------------------------------------------*/
+    if (buflen > (int)sizeof(wire)) {
+        return (false);
+    }
+    memcpy(wire, buf, buflen);
+    Swap_Wire_Header(wire, buflen);
+
     /*------------------------------------------------------------------------
     Invoke our own Send_To routine, filling in our Address as the destination.
     ------------------------------------------------------------------------*/
     if (Immed_Set) {
-        return (Send_To(buf, buflen, &Address, ImmediateAddress));
+        return (Send_To(wire, buflen, &Address, ImmediateAddress));
     } else {
-        return (Send_To(buf, buflen, &Address, NULL));
+        return (Send_To(wire, buflen, &Address, NULL));
     }
 
 } /* end of Send */
@@ -445,3 +456,13 @@ int IPXConnClass::Broadcast(char* buf, int buflen)
 } /* end of Broadcast */
 
 /************************** end of ipxconn.cpp *****************************/
+
+/***************************************************************************
+ * IPXConnClass::Swap_Wire_Header -- header host <-> wire byte order       *
+ *=========================================================================*/
+void IPXConnClass::Swap_Wire_Header(char* buf, int buflen)
+{
+    if (buflen >= (int)sizeof(CommHeaderType)) {
+        SwapCommHeaderType((CommHeaderType*)buf);
+    }
+}

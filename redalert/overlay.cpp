@@ -266,9 +266,9 @@ void OverlayClass::Read_INI(CCINIClass& ini)
             uncomp.Get_From(&bpipe);
 
             for (CELL cell = 0; cell < MAP_CELL_TOTAL; cell++) {
-                OverlayType classid;
-
-                uncomp.Get(&classid, sizeof(classid));
+                signed char raw = OVERLAY_NONE; // one byte per cell in the file
+                uncomp.Get(&raw, sizeof(raw));
+                OverlayType classid = (OverlayType)raw;
 
                 if (classid != OVERLAY_NONE) {
 
@@ -358,7 +358,8 @@ void OverlayClass::Write_INI(CCINIClass& ini)
     int total = 0;
     CellClass* cellptr = &Map[(CELL)0];
     for (CELL index = 0; index < MAP_CELL_TOTAL; index++) {
-        total += comppipe.Put(&cellptr->Overlay, sizeof(cellptr->Overlay));
+        signed char raw = (signed char)cellptr->Overlay; // one byte per cell in the file
+        total += comppipe.Put(&raw, sizeof(raw));
         cellptr++;
     }
     if (total) {

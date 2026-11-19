@@ -31,7 +31,11 @@ SettingsClass::SettingsClass()
     Video.HardwareCursor = false;
     Video.DOSMode = false;
     Video.Scaler = "nearest";
+#ifdef __sgi
+    Video.Driver = "software";
+#else
     Video.Driver = "default";
+#endif
     Video.PixelFormat = "default";
 }
 

@@ -169,7 +169,7 @@ public:
     }
     bool Is_Valid(void) const
     {
-        return (Target.Sub.Exponent != RTTI_NONE);
+        return ((unsigned)Target.Sub.Exponent != RTTI_NONE) /* MIPSpro: bitfield vs enum */;
     }
 
     TARGET As_Target(void) const

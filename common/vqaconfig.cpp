@@ -32,7 +32,11 @@ static VQAConfig _defaultconfig = {
     0,             // DrawFlags
     VQAOPTF_AUDIO, // OptionFlags
     6,             // NumFrameBufs
-    3,             // NumCBBufs
+    7,             // NumCBBufs: more than NumFrameBufs. When drawing falls behind,
+                   // the loader runs up to NumFrameBufs frames ahead and starts the
+                   // next codebook group in the next ring buffer; with 3 it could
+                   // wrap onto the codebook of a frame not drawn yet (garbage blocks,
+                   // crash in UnVQ) for movies with short codebook groups.
 #if defined _WIN32 && !defined OPENAL_BUILD
     NULL, // SoundObject
     NULL, // PrimarySoundBuffer

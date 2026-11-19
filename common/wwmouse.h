@@ -35,7 +35,11 @@
 #include "gbuffer.h"
 #include "shape.h"
 
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct
 {
     uint16_t ShapeType;     // 0 = normal, 1 = 16 colors,
@@ -45,9 +49,15 @@ typedef struct
     uint8_t OriginalHeight; // Original height of shape in scan lines
     uint16_t ShapeSize;     // Size of the shape, including header
     uint16_t DataLength;    // Size of the uncompressed shape (just data)
-    uint8_t Data[];         // Cursor data
+#if !defined(__sgi) || defined(__GNUC__)
+    uint8_t Data[]; // Cursor data (unused; sizeof(Cursor) must stay the 10 byte header size)
+#endif
 } Cursor;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 class WWMouseClass
 {

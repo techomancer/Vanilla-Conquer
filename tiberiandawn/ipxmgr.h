@@ -187,6 +187,12 @@ public:
     .....................................................................*/
     int Send_Global_Message(void* buf, int buflen, int ack_req = 0, IPXAddressClass* address = NULL);
     int Get_Global_Message(void* buf, int* buflen, IPXAddressClass* address, unsigned short* product_id);
+    /* GlobalPacketTypes are converted to/from the wire format (netwire.h) */
+    int Send_Global_Message(struct GlobalPacketType* buf, int buflen, int ack_req = 0, IPXAddressClass* address = NULL);
+    int Get_Global_Message(struct GlobalPacketType* buf,
+                           int* buflen,
+                           IPXAddressClass* address,
+                           unsigned short* product_id);
 
     virtual int Send_Private_Message(void* buf, int buflen, int ack_req = 1, int conn_id = CONNECTION_NONE);
     virtual int Get_Private_Message(void* buf, int* buflen, int* conn_id);

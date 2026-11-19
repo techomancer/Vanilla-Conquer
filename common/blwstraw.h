@@ -84,8 +84,8 @@ private:
     int Counter;
     CryptControl Control;
 
-    BlowStraw(BlowStraw& rvalue) = delete;
-    BlowStraw& operator=(BlowStraw const& straw) = delete;
+    BlowStraw(BlowStraw& rvalue);
+    BlowStraw& operator=(BlowStraw const& straw);
 };
 
 #endif

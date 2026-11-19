@@ -530,7 +530,7 @@ FireDataType TechnoClass::Fire_Data(int which) const
     COORDINATE coord = Coord_Move(Center_Coord(), DIR_N, tclass->VerticalOffset + Height);
     coord = Coord_Move(coord, DIR_E, tclass->HorizontalOffset);
 
-    return {coord, dist};
+    { FireDataType fd = {coord, dist}; return fd; }
 }
 
 COORDINATE TechnoClass::Fire_Coord(int which) const

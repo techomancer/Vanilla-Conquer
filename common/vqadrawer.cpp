@@ -33,6 +33,10 @@ int VQA_DrawFrame_Buffer(VQAHandle* handle)
             return result;
         }
 
+        // VQA_SelectFrame skips frames when drawing falls behind and moves
+        // Drawer.CurFrame on; the skipped frame's pointers were never
+        // uncompressed, so drawing it decodes LCW data as block numbers.
+        curframe = drawer->CurFrame;
         VQA_PrepareFrame(vqabuf);
     }
 

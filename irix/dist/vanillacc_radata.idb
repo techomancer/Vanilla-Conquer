@@ -1,0 +1,5 @@
+f 0644 root sys usr/games/ra/REDALERT.MIX usr/games/ra/REDALERT.MIX vanillacc_radata.data.base
+d 0755 root sys usr/games/ra/allied usr/games/ra/allied vanillacc_radata.data.allied
+f 0644 root sys usr/games/ra/allied/MAIN.MIX usr/games/ra/allied/MAIN.MIX vanillacc_radata.data.allied
+d 0755 root sys usr/games/ra/soviet usr/games/ra/soviet vanillacc_radata.data.soviet
+f 0644 root sys usr/games/ra/soviet/MAIN.MIX usr/games/ra/soviet/MAIN.MIX vanillacc_radata.data.soviet

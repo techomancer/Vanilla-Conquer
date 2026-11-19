@@ -35,6 +35,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "function.h"
+#include "irixcrash.h"
 #include "language.h"
 #include "settings.h"
 #include "common/paths.h"
@@ -277,6 +278,7 @@ int DLL_Startup(const char* command_line_in)
 
 int main(int argc, char* argv[])
 {
+    Install_Crash_Handler(); // IRIX: stack trace on SIGSEGV/SIGBUS
     UtfArgs args(argc, argv);
     WWDebugString("RA95 - Starting up.\n");
 

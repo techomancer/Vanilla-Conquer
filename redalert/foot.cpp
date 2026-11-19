@@ -399,7 +399,7 @@ bool FootClass::Basic_Path(void)
             **	maximum severity is reached.
             */
             for (;;) {
-                path = Find_Path(cell, &workpath1[0], sizeof(workpath1), PathThreshhold);
+                path = Find_Path(cell, &workpath1[0], sizeof(workpath1) / sizeof(workpath1[0]), PathThreshhold);
                 if (path && path->Cost) {
                     memcpy(&path1, path, sizeof(path1));
                     found1 = true;
@@ -422,7 +422,7 @@ bool FootClass::Basic_Path(void)
             **	aggressive case. If this fails, then no path will succeed. Further
             **	scanning is unnecessary.
             */
-            path = Find_Path(cell, &workpath1[0], sizeof(workpath1), maxtype);
+            path = Find_Path(cell, &workpath1[0], sizeof(workpath1) / sizeof(workpath1[0]), maxtype);
             if (path && path->Cost) {
                 memcpy(&path1, path, sizeof(path1));
                 found1 = true;
@@ -432,7 +432,7 @@ bool FootClass::Basic_Path(void)
                 **	comparison with the most aggressive path. If they are very close, then
                 **	go with the best (easiest) path method.
                 */
-                path = Find_Path(cell, &workpath2[0], sizeof(workpath2), MOVE_CLOAK);
+                path = Find_Path(cell, &workpath2[0], sizeof(workpath2) / sizeof(workpath2[0]), MOVE_CLOAK);
                 if (path && path->Cost && path->Cost < max((path1.Cost + (path1.Cost / 2)), 3)) {
                     memcpy(&path1, path, sizeof(path1));
                     memcpy(workpath1, workpath2, sizeof(workpath1));
@@ -444,7 +444,7 @@ bool FootClass::Basic_Path(void)
                     */
                     for (MoveType move = (MoveType)(MOVE_CLOAK + 1); move < (MoveType)(maxtype - 1); move++) {
                         //					for (MoveType move = MOVE_MOVING_BLOCK; move < maxtype-1; move++) {
-                        path = Find_Path(cell, &workpath2[0], sizeof(workpath2), move);
+                        path = Find_Path(cell, &workpath2[0], sizeof(workpath2) / sizeof(workpath2[0]), move);
                         if (path && path->Cost && path->Cost < max((path1.Cost + (path1.Cost / 2)), 3)) {
                             memcpy(&path1, path, sizeof(path1));
                             memcpy(workpath1, workpath2, sizeof(workpath1));
@@ -460,7 +460,7 @@ bool FootClass::Basic_Path(void)
             */
             if (found1) {
                 Fixup_Path(&path1);
-                memcpy(&Path[0], &workpath1[0], min(path->Length, (int)sizeof(Path)));
+                memcpy(&Path[0], &workpath1[0], min(path->Length, (int)(sizeof(Path) / sizeof(Path[0]))) * sizeof(Path[0]));
             }
 
             Mark(MARK_DOWN);

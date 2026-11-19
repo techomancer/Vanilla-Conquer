@@ -34,6 +34,7 @@
 
 #ifndef EVENT_H
 #define EVENT_H
+#include "common/enumbase.h"
 
 /*
 **	This event class is used to contain all external game events (things that the player can
@@ -41,14 +42,18 @@
 **	encapsulation is required in order to ensure that each event affects all computers at the
 **	same time (same game frame).
 */
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 class BITFIELD_STRUCT EventClass
 {
 public:
     /*
     **	All external events are identified by these labels.
     */
-    typedef enum EventType : unsigned char
+    typedef enum EventType ENUM_BASE(unsigned char)
     {
         EMPTY,
 
@@ -212,6 +217,7 @@ public:
         } ProcessTime;
 
     } Data;
+    MIPSPRO_PAD(3) // keep sizeof a multiple of 4, see common/enumbase.h
 
     //-------------- Functions ---------------------
     EventClass(void)
@@ -241,6 +247,11 @@ public:
     static unsigned char EventLength[LAST_EVENT];
     static const char* EventNames[LAST_EVENT];
 };
+MIPSPRO_CHECK_PACKED_SIZE(EventClass)
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 #endif

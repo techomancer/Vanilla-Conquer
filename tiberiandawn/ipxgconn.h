@@ -136,6 +136,11 @@ protected:
     .....................................................................*/
     virtual int Send(char* buf, int buflen);
 
+public:
+    virtual void Swap_Wire_Header(char* buf, int buflen);
+
+protected:
+
     /*.....................................................................
     This routine is overloaded from SequencedConnClass, because the
     Global Connection needs to ACK its packets differently from the

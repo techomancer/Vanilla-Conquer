@@ -30,6 +30,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 #ifndef SHAPE_H
 #define SHAPE_H
+#include "enumbase.h"
 
 #include "gbuffer.h"
 
@@ -39,7 +40,7 @@
 /*
 --------------------------- Shape creation flags ----------------------------
 */
-typedef enum : unsigned short
+typedef enum ENUM_BASE(unsigned short)
 {
     MAKESHAPE_NORMAL = 0x0000,  // 256-color compressed shape
     MAKESHAPE_COMPACT = 0x0001, // 16-color shape (with built-in color table)
@@ -67,7 +68,7 @@ Shape drawing flags:
 - The low byte is for coordinate transformations.
 - The high byte is for drawing effects.
 ---------------------------------------------------------------------------*/
-typedef enum : unsigned short
+typedef enum ENUM_BASE(unsigned short)
 {
     SHAPE_NORMAL = 0x0000,       // Standard shape
     SHAPE_HORZ_REV = 0x0001,     // Flipped horizontally
@@ -112,7 +113,11 @@ inline ShapeFlags_Type operator~(ShapeFlags_Type a)
 /*
 ------------------------------- Shape header --------------------------------
 */
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct
 {
     uint16_t ShapeType;     // 0 = normal, 1 = 16 colors,
@@ -124,21 +129,36 @@ typedef struct
     uint16_t DataLength;    // Size of the uncompressed shape (just data)
     uint8_t Colortable[16]; // Optional color table for compact shape
 } Shape_Type;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 /*
 ------------------------------- Shape block ---------------------------------
 */
+#ifdef __sgi
+// pack(1): loaded straight from MIX data at any (odd) address; pack(2) would
+// let MIPSpro use aligned halfword loads. Same layout, all fields are at
+// their natural offsets.
+#pragma pack(1)
+#else
 #pragma pack(push, 2)
+#endif
 typedef struct
 {
     uint16_t NumShapes; // number of shapes in the block
-    int32_t Offsets[];  // array of offsets to shape data
+    int32_t Offsets[1]; // array of offsets to shape data
                         //  (offsets within the shape block, with
                         //  0 being the first offset value, not the
                         //  start of the shape block)
 } ShapeBlock_Type;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 /*
 ******************************** Prototypes *********************************

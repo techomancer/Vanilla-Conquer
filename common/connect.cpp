@@ -44,7 +44,7 @@
 
 #include <stdio.h>
 //#include <mem.h>
-#include <chrono>
+#include <sys/time.h>
 #include <string.h>
 #include "connect.h"
 
@@ -224,8 +224,6 @@ int ConnectionClass::Send_Packet(void* buf, int buflen, int ack_req)
         ((CommHeaderType*)PacketBuf)->Code = PACKET_DATA_NOACK;
         ((CommHeaderType*)PacketBuf)->PacketID = NumSendNoAck;
     }
-
-    SwapCommHeaderType((CommHeaderType*)PacketBuf);
 
     /*------------------------------------------------------------------------
     Now build the packet
@@ -771,9 +769,15 @@ unsigned int ConnectionClass::Time(void)
     ------------------------------------------------------------------------*/
 #endif
 
-    static auto epoch = std::chrono::steady_clock::now().time_since_epoch();
-    auto now = std::chrono::steady_clock::now().time_since_epoch();
-    msec = unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(now - epoch).count());
+    static struct timeval epoch;
+    static int epoch_initialized = 0;
+    struct timeval now;
+    gettimeofday(&now, NULL);
+    if (!epoch_initialized) {
+        epoch = now;
+        epoch_initialized = 1;
+    }
+    msec = (now.tv_sec - epoch.tv_sec) * 1000 + (now.tv_usec - epoch.tv_usec) / 1000;
 
     return ((msec / 100) * 6);
 } /* end of Time */

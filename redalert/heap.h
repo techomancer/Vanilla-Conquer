@@ -116,10 +116,10 @@ protected:
 
 private:
     // The assignment operator is not supported.
-    FixedHeapClass& operator=(FixedHeapClass const&) = delete;
+    FixedHeapClass& operator=(FixedHeapClass const&);
 
     // The copy constructor is not supported.
-    FixedHeapClass(FixedHeapClass const&) = delete;
+    FixedHeapClass(FixedHeapClass const&);
 };
 
 /**************************************************************************

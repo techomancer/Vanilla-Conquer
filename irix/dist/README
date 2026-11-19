@@ -1,0 +1,47 @@
+IRIX inst packages for Vanilla Conquer
+======================================
+
+  vanillacc-<date>.tardist         vanillatd and vanillara (a few MB)
+      vanillacc.sw.td              /usr/games/cc/vanillatd, /usr/games/vanillatd
+      vanillacc.sw.ra              /usr/games/ra/vanillara, /usr/games/vanillara
+  vanillacc_tddata-<ver>.tardist   Command & Conquer Gold data (~515 MB)
+      vanillacc_tddata.data.base   /usr/games/cc/*.MIX
+      vanillacc_tddata.data.covert /usr/games/cc/SC-000.MIX, SC-001.MIX
+  vanillacc_radata-<ver>.tardist   Red Alert data (~980 MB)
+      vanillacc_radata.data.base   /usr/games/ra/REDALERT.MIX
+      vanillacc_radata.data.allied /usr/games/ra/allied/MAIN.MIX (CD1)
+      vanillacc_radata.data.soviet /usr/games/ra/soviet/MAIN.MIX (CD2)
+
+The software does not require the data packages: the games can also use
+data copied by hand into /usr/games/cc and /usr/games/ra in the same layout.
+Red Alert picks allied/ or soviet/ as if changing CDs.
+
+Both executables are tagged (0x56435444 "VCTD", 0x56435241 "VCRA") and get
+their desktop icons from vanillatd.ftr / vanillara.ftr and the .fti icons in
+irix/icons (made from the SVGs there, see irix/icons/mkicons.py). Install
+adds them to the Games page of the Icon Catalog.
+
+Building
+--------
+Build the games first (irix/Makefile), put the data in place, then as root
+on IRIX:
+
+    sh irix/dist/mkdist.sh            # or: mkdist.sh sw | tddata | radata
+
+The tardists are written to irix/out/. Install with
+"inst -f irix/out/vanillacc-<date>.tardist" or swmgr.
+
+Game data
+---------
+From the freeware ISOs (C&C Gold GDI/NOD, Red Alert Allied/Soviet) and the
+Covert Operations disc, e.g. with 7z on the build host:
+
+  data/                 GDI ISO: AUD CONQUER DESERT GENERAL MOVIES SCORES
+                        SOUNDS TEMPERAT WINTER .MIX; CCLOCAL.MIX from the
+                        English SETUP.Z (the ISO's INSTALL/CCLOCAL.MIX is
+                        German); DESEICNH SPEECH TEMPICNH TRANSIT UPDATE
+                        UPDATEC WINTICNH .MIX from SETUP.Z as well
+  data/covert/          Covert Operations ISO: INSTALL/SC-000.MIX, SC-001.MIX
+  data/ra/              Allied ISO: INSTALL/REDALERT.MIX
+  data/ra/allied/       Allied ISO: MAIN.MIX
+  data/ra/soviet/       Soviet ISO: MAIN.MIX

@@ -12,6 +12,56 @@
 #ifndef COMMON_DEBUGSTRING_H
 #define COMMON_DEBUGSTRING_H
 
+#if defined(__sgi) && !defined(__GNUC__) && !defined(__clang__)
+/*
+** SGI MIPSpro C++ has no variadic macros, so the DBG_* "macros" are plain
+** variadic functions here (without file/line). They log in _DEBUG builds or
+** when VC_LOGGING is defined, and are no-ops otherwise.
+*/
+#include <stdlib.h>
+
+#define LOGLEVEL_NONE  0
+#define LOGLEVEL_FATAL 1
+#define LOGLEVEL_ERROR 2
+#define LOGLEVEL_WARN  3
+#define LOGLEVEL_INFO  4
+#define LOGLEVEL_DEBUG 5
+#define LOGLEVEL_TRACE 6
+
+void Debug_String_Log(unsigned level, const char* file, int line, const char* fmt, ...);
+void Debug_String_File(const char* file);
+
+#if defined(_DEBUG) || defined(VC_LOGGING)
+void DBG_TRACE(const char* fmt, ...);
+void DBG_LOG(const char* fmt, ...);
+void DBG_INFO(const char* fmt, ...);
+void DBG_WARN(const char* fmt, ...);
+void DBG_ERROR(const char* fmt, ...);
+void DBG_FATAL(const char* fmt, ...);
+#else
+inline void DBG_TRACE(const char*, ...)
+{
+}
+inline void DBG_LOG(const char*, ...)
+{
+}
+inline void DBG_INFO(const char*, ...)
+{
+}
+inline void DBG_WARN(const char*, ...)
+{
+}
+inline void DBG_ERROR(const char*, ...)
+{
+}
+inline void DBG_FATAL(const char*, ...)
+{
+    exit(1);
+}
+#endif
+
+#else // !MIPSpro
+
 /*
 ** If we aren't building a debug build, then don't even expose the logging interface.
 */
@@ -76,5 +126,7 @@ void Debug_String_File(const char* file);
 #else
 #define DBG_FATAL(x, ...) (exit(1))
 #endif
+
+#endif // !MIPSpro
 
 #endif

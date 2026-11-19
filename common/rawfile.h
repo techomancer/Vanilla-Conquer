@@ -73,8 +73,6 @@ public:
 
     RawFileClass(char const* filename);
     RawFileClass(void);
-    RawFileClass(RawFileClass const& f) = delete;
-    RawFileClass& operator=(RawFileClass const& f) = delete;
     virtual ~RawFileClass(void);
 
     virtual char const* File_Name(void) const;
@@ -129,6 +127,8 @@ private:
     **	This is the low level DOS handle. A -1 indicates an empty condition.
     */
     FILE* Handle;
+    RawFileClass(RawFileClass const& f);
+    RawFileClass& operator=(RawFileClass const& f);
 };
 
 /***********************************************************************************************

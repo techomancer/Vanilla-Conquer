@@ -1,0 +1,10 @@
+d 0755 root sys usr/games/cc usr/games/cc vanillacc.sw.td
+f 0755 root sys usr/games/cc/vanillatd usr/games/cc/vanillatd vanillacc.sw.td tag(0x56435444) exitop("iconbookedit -add 'Category:File Name:/usr/games/cc/vanillatd' -syspage Games") removeop("iconbookedit -remove 'Category:File Name:/usr/games/cc/vanillatd' -syspage Games")
+d 0755 root sys usr/games/ra usr/games/ra vanillacc.sw.ra
+f 0755 root sys usr/games/ra/vanillara usr/games/ra/vanillara vanillacc.sw.ra tag(0x56435241) exitop("iconbookedit -add 'Category:File Name:/usr/games/ra/vanillara' -syspage Games") removeop("iconbookedit -remove 'Category:File Name:/usr/games/ra/vanillara' -syspage Games")
+f 0755 root sys usr/games/vanillara usr/games/vanillara vanillacc.sw.ra
+f 0755 root sys usr/games/vanillatd usr/games/vanillatd vanillacc.sw.td
+f 0644 root sys usr/lib/filetype/local/iconlib/vanillara.fti usr/lib/filetype/local/iconlib/vanillara.fti vanillacc.sw.ra
+f 0644 root sys usr/lib/filetype/local/iconlib/vanillatd.fti usr/lib/filetype/local/iconlib/vanillatd.fti vanillacc.sw.td
+f 0644 root sys usr/lib/filetype/local/vanillara.ftr usr/lib/filetype/local/vanillara.ftr vanillacc.sw.ra exitop("cd $rbase/usr/lib/filetype && make") removeop("cd $rbase/usr/lib/filetype && make")
+f 0644 root sys usr/lib/filetype/local/vanillatd.ftr usr/lib/filetype/local/vanillatd.ftr vanillacc.sw.td exitop("cd $rbase/usr/lib/filetype && make") removeop("cd $rbase/usr/lib/filetype && make")

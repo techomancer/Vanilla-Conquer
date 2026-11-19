@@ -67,7 +67,7 @@ namespace
 
                 std::vector<char> buffer;
                 buffer.resize(bufsize);
-                int error_code = getpwuid_r(uid, &pwd, buffer.data(), buffer.size(), &pw);
+                int error_code = getpwuid_r(uid, &pwd, &buffer[0], buffer.size(), &pw);
 
                 if (error_code) {
                     DBG_ERROR("Unable to get passwd entry for uid %d, error was %d.", uid, error_code);
@@ -95,7 +95,7 @@ namespace
         if (tmp != nullptr && tmp[0] != '\0') {
             if (tmp[0] != '/') {
                 char buffer[200];
-                std::snprintf(buffer,
+                snprintf(buffer,
                               sizeof(buffer),
                               "'%s' should start with '/' as per XDG specification that the value must be absolute. "
                               "The current value is: "

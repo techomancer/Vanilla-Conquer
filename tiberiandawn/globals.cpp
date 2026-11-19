@@ -32,6 +32,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "function.h"
+#include "netwire.h"
 #include "common/vqaconfig.h"
 
 #ifdef JAPANESE
@@ -736,8 +737,8 @@ int TrapCheckHeap = 0;              // start checking the Heap
 ** connections.  Declaring this class doesn't perform any allocations;
 ** the class itself is 140 bytes.
 */
-IPXManagerClass Ipx(sizeof(GlobalPacketType), // size of Global Channel packets
-                    ((546 - sizeof(CommHeaderType)) / sizeof(EventClass)) * sizeof(EventClass),
+IPXManagerClass Ipx(NETWIRE_GLOBAL_PACKET, // size of Global Channel packets (PC wire format)
+                    ((546 - sizeof(CommHeaderType)) / NETWIRE_EVENT_FULL) * NETWIRE_EVENT_FULL,
                     10,                                       // # entries in Global Queue
                     8,                                        // # entries in Private Queues
                     VIRGIN_SOCKET,                            // Socket ID #
@@ -799,7 +800,7 @@ unsigned short GProductID; // sender's Product ID
 ** the max number of events possible.
 */
 char* MetaPacket = 0;
-int MetaSize = ((546 - sizeof(CommHeaderType)) / sizeof(EventClass)) * sizeof(EventClass);
+int MetaSize = ((546 - sizeof(CommHeaderType)) / NETWIRE_EVENT_FULL) * NETWIRE_EVENT_FULL;
 
 /***************************************************************************
 **	This is the random-number seed; it's synchronized between systems for

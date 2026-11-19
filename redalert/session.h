@@ -33,6 +33,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 #ifndef SESSION_H
 #define SESSION_H
+#include "common/enumbase.h"
 
 #include "common/ipxaddr.h"
 #include "common/bitfields.h"
@@ -176,7 +177,7 @@ typedef enum ModemGameType
 //...........................................................................
 // Commands sent over the serial Global Channel
 //...........................................................................
-typedef enum SerialCommandType : int32_t
+typedef enum SerialCommandType ENUM_BASE(int32_t)
 {
     SERIAL_CONNECT = 100,       // Are you there?  Hello?  McFly?
     SERIAL_GAME_OPTIONS = 101,  // Hey, dudes, here's some new game options
@@ -197,7 +198,7 @@ typedef enum SerialCommandType : int32_t
 //...........................................................................
 // Commands sent over the network Global Channel
 //...........................................................................
-typedef enum NetCommandType : int32_t
+typedef enum NetCommandType ENUM_BASE(int32_t)
 {
     NET_QUERY_GAME,          // Hey, what games are out there?
     NET_ANSWER_GAME,         // Yo, Here's my game's name!
@@ -289,7 +290,11 @@ typedef struct NodeNameTag
 //...........................................................................
 // Packet sent over the serial Global Channel
 //...........................................................................
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct
 {
     SerialCommandType Command;   // One of the enum's defined above
@@ -337,7 +342,9 @@ typedef struct
             PlayerColorType Color; // player's color or SIGNOFF ID
         } Chat;
     };
+    MIPSPRO_PAD(3) // keep sizeof a multiple of 4, see common/enumbase.h
 } SerialPacketType;
+MIPSPRO_CHECK_PACKED_SIZE(SerialPacketType)
 
 //...........................................................................
 // Other packet sent over the serial global channel (for file transfers)
@@ -362,18 +369,22 @@ typedef struct GlobalPacketType
     {
         struct BITFIELD_STRUCT
         {
+#ifndef NO_ANONYMOUS_STRUCTS
             union
             {
                 unsigned int Bitfield;
 
                 struct
                 {
+#endif
 #ifdef __BIG_ENDIAN__
                     unsigned int Unused : 31;
 #endif
                     unsigned int IsOpen : 1; // 1 = game is open for joining
+#ifndef NO_ANONYMOUS_STRUCTS
                 };
             };
+#endif
         } GameInfo;
         struct
         {
@@ -388,12 +399,14 @@ typedef struct GlobalPacketType
         {
             char Scenario[DESCRIP_MAX]; // Scenario Name
             unsigned int Credits;       // player's credits
+#ifndef NO_ANONYMOUS_STRUCTS
             union
             {
                 unsigned int Bitfield;
 
                 struct
                 {
+#endif
 #ifdef __BIG_ENDIAN__
                     unsigned int Unused : 27;
                     unsigned int OfficialScenario : 1; // Is this scenario an official Westwood one?
@@ -408,8 +421,10 @@ typedef struct GlobalPacketType
                     unsigned int IsGhosties : 1;       // 1 = ghosts are allowed
                     unsigned int OfficialScenario : 1; // Is this scenario an official Westwood one?
 #endif
+#ifndef NO_ANONYMOUS_STRUCTS
                 };
             };
+#endif
             unsigned char BuildLevel; // buildable level
             unsigned char UnitCount;  // max # units
             unsigned char AIPlayers;  // # of AI players allowed
@@ -447,7 +462,11 @@ typedef struct GlobalPacketType
         } Chat;
     };
 } GlobalPacketType;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 inline void SwapGlobalPacketType(GlobalPacketType* gpt, bool sending)
 {
@@ -466,7 +485,9 @@ inline void SwapGlobalPacketType(GlobalPacketType* gpt, bool sending)
         break;
 
     case NET_ANSWER_GAME:
+#ifndef NO_ANONYMOUS_STRUCTS // else int enums: MIPSpro builds only network with each other
         gpt->GameInfo.Bitfield = le32toh(gpt->GameInfo.Bitfield);
+#endif
         break;
 
     case NET_QUERY_PLAYER:
@@ -494,9 +515,13 @@ inline void SwapGlobalPacketType(GlobalPacketType* gpt, bool sending)
 
     case NET_GAME_OPTIONS:
         gpt->ScenarioInfo.Credits = le32toh(gpt->ScenarioInfo.Credits);
+#ifndef NO_ANONYMOUS_STRUCTS
         gpt->ScenarioInfo.Bitfield = le32toh(gpt->ScenarioInfo.Bitfield);
+#endif
         gpt->ScenarioInfo.Seed = le32toh(gpt->ScenarioInfo.Seed);
+#ifndef NO_ANONYMOUS_STRUCTS
         gpt->ScenarioInfo.Special.Bitfield = le32toh(gpt->ScenarioInfo.Special.Bitfield);
+#endif
         gpt->ScenarioInfo.GameSpeed = le32toh(gpt->ScenarioInfo.GameSpeed);
         gpt->ScenarioInfo.Version = le32toh(gpt->ScenarioInfo.Version);
         gpt->ScenarioInfo.FileLength = le32toh(gpt->ScenarioInfo.FileLength);

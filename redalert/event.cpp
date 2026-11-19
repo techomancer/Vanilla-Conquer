@@ -940,7 +940,7 @@ void EventClass::Execute(void)
     //
     case PROCESS_TIME:
         for (i = 0; i < Session.Players.Count(); i++) {
-            if (ID == Session.Players[i]->Player.ID) {
+            if ((unsigned)ID == Session.Players[i]->Player.ID) {
                 Session.Players[i]->Player.ProcessTime = Data.ProcessTime.AverageTicks;
                 break;
             }
@@ -966,7 +966,7 @@ void EventClass::Execute(void)
             }
             char szMessage[100];
             for (i = 0; i < Session.Players.Count(); i++) {
-                if (ID == Session.Players[i]->Player.ID) {
+                if ((unsigned)ID == Session.Players[i]->Player.ID) {
                     // PG sprintf( szMessage, TXT_WOL_DRAW_PROPOSED_OTHER, Session.Players[i]->Name );
                     break;
                 }
@@ -990,7 +990,7 @@ void EventClass::Execute(void)
         } else {
             char szMessage[100];
             for (i = 0; i < Session.Players.Count(); i++) {
-                if (ID == Session.Players[i]->Player.ID) {
+                if ((unsigned)ID == Session.Players[i]->Player.ID) {
                     // PG sprintf( szMessage, TXT_WOL_DRAW_RETRACTED_OTHER, Session.Players[i]->Name );
                     break;
                 }

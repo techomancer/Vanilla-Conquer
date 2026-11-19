@@ -35,10 +35,16 @@
 #ifndef SPECIAL_H
 #define SPECIAL_H
 
+#include "common/enumbase.h"
+
 #include "common/bitfields.h"
 #include "common/endianness.h"
 
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 class BITFIELD_STRUCT SpecialClass
 {
 public:
@@ -48,12 +54,14 @@ public:
     */
     void Init(void);
 
+#ifndef NO_ANONYMOUS_STRUCTS // else: the same bitfields as plain members, no Bitfield alias
     union
     {
         unsigned Bitfield;
 
         struct
         {
+#endif
 #ifdef __BIG_ENDIAN__
             unsigned int Unused : 20;
             unsigned ModernBalance : 1;
@@ -129,9 +137,15 @@ public:
             */
             unsigned ModernBalance : 1;
 #endif
+#ifndef NO_ANONYMOUS_STRUCTS
         };
     };
+#endif
 };
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 #endif

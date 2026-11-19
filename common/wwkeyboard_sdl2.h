@@ -4,6 +4,18 @@
 class WWKeyboardClassSDL2 : public WWKeyboardClass
 {
 public:
+    WWKeyboardClassSDL2() :
+        GameController(0),
+        ControllerLeftXAxis(0),
+        ControllerLeftYAxis(0),
+        ControllerRightXAxis(0),
+        ControllerRightYAxis(0),
+        LastControllerTime(0),
+        ControllerSpeedBoost(1),
+        AnalogScrollActive(false),
+        ScrollDirection(SDIR_NONE)
+    {}
+
     virtual ~WWKeyboardClassSDL2();
 
     virtual void Fill_Buffer_From_System(void);
@@ -20,11 +32,11 @@ private:
     void Process_Controller_Axis_Motion();
 
     // used to convert user-friendly pointer speed values into more useable ones
-    static constexpr float CONTROLLER_SPEED_MOD = 2000000.0f;
+#define CONTROLLER_SPEED_MOD 2000000.0f
     // bigger value correndsponds to faster pointer movement speed with bigger stick axis values
-    static constexpr float CONTROLLER_AXIS_SPEEDUP = 1.03f;
+#define CONTROLLER_AXIS_SPEEDUP 1.03f
     // speedup value while the trigger is pressed
-    static constexpr int CONTROLLER_TRIGGER_SPEEDUP = 2;
+    enum { CONTROLLER_TRIGGER_SPEEDUP = 2 };
 
     enum
     {
@@ -33,13 +45,13 @@ private:
         CONTROLLER_TRIGGER_R_DEADZONE = 3000
     };
 
-    SDL_GameController* GameController = nullptr;
-    int16_t ControllerLeftXAxis = 0;
-    int16_t ControllerLeftYAxis = 0;
-    int16_t ControllerRightXAxis = 0;
-    int16_t ControllerRightYAxis = 0;
-    uint32_t LastControllerTime = 0;
-    float ControllerSpeedBoost = 1;
-    bool AnalogScrollActive = false;
-    ScrollDirType ScrollDirection = SDIR_NONE;
+    SDL_GameController* GameController;
+    int16_t ControllerLeftXAxis;
+    int16_t ControllerLeftYAxis;
+    int16_t ControllerRightXAxis;
+    int16_t ControllerRightYAxis;
+    uint32_t LastControllerTime;
+    float ControllerSpeedBoost;
+    bool AnalogScrollActive;
+    ScrollDirType ScrollDirection;
 };

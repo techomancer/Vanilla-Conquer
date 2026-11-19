@@ -34,8 +34,9 @@
 
 #ifndef FLY_H
 #define FLY_H
+#include "common/enumbase.h"
 
-typedef enum ImpactType : unsigned char
+typedef enum ImpactType ENUM_BASE(unsigned char)
 {
     IMPACT_NONE,   // No movement (of significance) occurred.
     IMPACT_NORMAL, // Some (non eventful) movement occurred.

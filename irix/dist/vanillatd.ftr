@@ -1,0 +1,9 @@
+TYPE VanillaTDExecutable
+    MATCH       tag == 0x56435444;
+    LEGEND      Command & Conquer (Vanilla Conquer)
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER $REST
+    CMD ALTOPEN launch -c $LEADER
+    ICON        {
+        include("iconlib/vanillatd.fti");
+    }

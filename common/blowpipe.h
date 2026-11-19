@@ -83,8 +83,8 @@ private:
     int Counter;
     CryptControl Control;
 
-    BlowPipe(BlowPipe& rvalue) = delete;
-    BlowPipe& operator=(BlowPipe const& pipe) = delete;
+    BlowPipe(BlowPipe& rvalue);
+    BlowPipe& operator=(BlowPipe const& pipe);
 };
 
 #endif

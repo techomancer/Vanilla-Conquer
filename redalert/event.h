@@ -34,6 +34,7 @@
 
 #ifndef EVENT_H
 #define EVENT_H
+#include "common/enumbase.h"
 
 #include "common/bitfields.h"
 
@@ -45,14 +46,18 @@
 ** NOTE: If you add or remove an event type, you must also update the globals
 ** EventLength[] and EventNames[].
 */
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 class BITFIELD_STRUCT EventClass
 {
 public:
     /*
     **	All external events are identified by these labels.
     */
-    typedef enum EventType : unsigned char
+    typedef enum EventType ENUM_BASE(unsigned char)
     {
         EMPTY,
 
@@ -290,6 +295,10 @@ public:
     static unsigned char EventLength[LAST_EVENT];
     static const char* EventNames[LAST_EVENT];
 };
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 #endif

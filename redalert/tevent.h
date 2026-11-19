@@ -34,6 +34,7 @@
 
 #ifndef TEVENT_H
 #define TEVENT_H
+#include "common/enumbase.h"
 
 #include "endianness.h"
 
@@ -41,7 +42,7 @@
 **	These are the trigger events that are checked for and if qualified, they will signal
 **	a successful trigger event. This might result in the trigger action being performed.
 */
-typedef enum TEventType : unsigned char
+typedef enum TEventType ENUM_BASE(unsigned char)
 {
     TEVENT_NONE,
     TEVENT_PLAYER_ENTERED,        // player enters this square
@@ -134,6 +135,14 @@ struct TEventClass
 
     union
     {
+#ifdef ENUM_BASE_UNSUPPORTED
+        // All enums are int sized here, so they overlay Value exactly.
+        StructType Structure;
+        UnitType Unit;
+        InfantryType Infantry;
+        AircraftType Aircraft;
+        HousesType House;
+#else
         struct
         {
 #ifdef __BIG_ENDIAN__
@@ -149,6 +158,7 @@ struct TEventClass
                 HousesType House;      // Used for house specific events.
             };
         };
+#endif
         int Value; // Used for other events that need data.
     } Data;
 
@@ -173,7 +183,7 @@ struct TEventClass
     void Build_INI_Entry(char* buffer) const;
 };
 
-typedef enum AttachType : unsigned char
+typedef enum AttachType ENUM_BASE(unsigned char)
 {
     ATTACH_NONE = 0x00,    // Trigger doesn't attach to anything (orphan trigger types).
     ATTACH_CELL = 0x01,    // Trigger can only attach to a cell.

@@ -2953,7 +2953,7 @@ void CC_Draw_Shape(void const* shapefile,
                 GraphicBufferClass gb(width, height, _xbuffer);
                 TPoint2D pt(width / 2, height / 2);
 
-                gb.Scale_Rotate(bm, pt, 0x0100, (256 - (rotation - 64)));
+                gb.Scale_Rotate(bm, pt, 0x0100, (256 - (DirType)(rotation - 64)));
                 buffer = _xbuffer;
             }
 

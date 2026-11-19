@@ -42,8 +42,11 @@
 #ifndef PCX_H
 #define PCX_H
 
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
-
+#endif
 typedef struct
 {
     unsigned char red;
@@ -71,7 +74,11 @@ typedef struct
     char filler[58];
 } PCX_HEADER;
 
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 class GraphicBufferClass;
 

@@ -40,9 +40,12 @@
 
 #include "timer.h"
 
-#include <chrono>
-
-using namespace std::chrono;
+#if defined(SDL_BUILD) || defined(SDL2_BUILD)
+#include <SDL.h>
+#else
+#include <sys/time.h>
+#include <stddef.h>
+#endif
 
 /////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////// Global Data /////////////////////////////////////
@@ -299,7 +302,13 @@ unsigned int WinTimerClass::Get_User_Tick_Count()
 
 unsigned long long WinTimerClass::Now()
 {
-    return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
+#if defined(SDL_BUILD) || defined(SDL2_BUILD)
+    return SDL_GetTicks();
+#else
+    struct timeval tv;
+    gettimeofday(&tv, NULL);
+    return (unsigned long long)(tv.tv_sec) * 1000 + (tv.tv_usec / 1000);
+#endif
 }
 
 int SystemTimerClass::operator()() const

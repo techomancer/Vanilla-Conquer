@@ -34,6 +34,7 @@
 
 #ifndef TARGET_H
 #define TARGET_H
+#include "common/enumbase.h"
 
 #include "defines.h"
 
@@ -42,7 +43,7 @@
 **	intermediate goals. Each goal (or target if you will) can be one of the
 **	following kinds.
 */
-typedef enum KindType : unsigned char
+typedef enum KindType ENUM_BASE(unsigned char)
 {
     KIND_NONE,
     KIND_CELL,
@@ -187,7 +188,7 @@ public:
     }
     bool Is_Valid(void) const
     {
-        return (Target.Sub.Exponent != RTTI_NONE);
+        return ((unsigned)Target.Sub.Exponent != RTTI_NONE) /* MIPSpro: bitfield vs enum */;
     }
 
     TARGET As_Target(void) const

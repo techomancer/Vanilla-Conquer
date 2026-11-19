@@ -34,6 +34,7 @@
 
 #ifndef DRIVE_H
 #define DRIVE_H
+#include "common/enumbase.h"
 
 #include "foot.h"
 
@@ -132,7 +133,7 @@ public:
     **	Smooth turning tracks are controlled by this structure and these
     **	processing bits.
     */
-    typedef enum TrackControlType : unsigned char
+    typedef enum TrackControlType ENUM_BASE(unsigned char)
     {
         F_ = 0x00,  // No translation necessary?
         F_T = 0x01, // Transpose X and Y components?

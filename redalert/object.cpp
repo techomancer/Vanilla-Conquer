@@ -619,7 +619,7 @@ FireDataType ObjectClass::Fire_Data(int which) const
     assert(this != 0);
     assert(IsActive);
 
-    return {Fire_Coord(which), 0};
+    { FireDataType fd = {Fire_Coord(which), 0}; return fd; }
 }
 
 COORDINATE ObjectClass::Fire_Coord(int) const

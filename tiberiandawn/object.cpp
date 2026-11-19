@@ -552,7 +552,7 @@ COORDINATE ObjectClass::Sort_Y(void) const
 };
 FireDataType ObjectClass::Fire_Data(int which) const
 {
-    return {Fire_Coord(which), 0};
+    { FireDataType fd = {Fire_Coord(which), 0}; return fd; }
 }
 COORDINATE ObjectClass::Fire_Coord(int) const
 {

@@ -31,6 +31,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 #ifndef SESSION_H
 #define SESSION_H
+#include "common/enumbase.h"
 
 #include "ipxaddr.h"
 #include "msglist.h"
@@ -169,7 +170,7 @@ typedef enum ModemGameType
 //...........................................................................
 // Commands sent over the serial Global Channel
 //...........................................................................
-typedef enum SerialCommandType : int32_t
+typedef enum SerialCommandType ENUM_BASE(int32_t)
 {
     SERIAL_CONNECT = 100,      // Are you there?  Hello?  McFly?
     SERIAL_GAME_OPTIONS = 101, // Hey, dudes, here's some new game options
@@ -185,7 +186,7 @@ typedef enum SerialCommandType : int32_t
 //...........................................................................
 // Commands sent over the network Global Channel
 //...........................................................................
-typedef enum NetCommandType : int32_t
+typedef enum NetCommandType ENUM_BASE(int32_t)
 {
     NET_QUERY_GAME,    // Hey, what games are out there?
     NET_ANSWER_GAME,   // Yo, Here's my game's name!
@@ -267,7 +268,11 @@ typedef struct NodeNameTag
 //...........................................................................
 // Packet sent over the serial Global Channel
 //...........................................................................
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 typedef struct BITFIELD_STRUCT
 {
     SerialCommandType Command;           // One of the enum's defined above
@@ -349,7 +354,11 @@ typedef struct
         } Chat;
     };
 } GlobalPacketType;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 //...........................................................................
 // For finding sync bugs; filled in by the engine when certain conditions

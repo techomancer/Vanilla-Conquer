@@ -860,7 +860,7 @@ bool Select_Game(bool fade)
             /*
             **	Display menu and fetch selection from player.
             */
-            if (Special.IsFromInstall) {
+            if (Special.IsFromInstall || getenv("VC_SYNC_TEST") != NULL) {
                 selection = SEL_START_NEW_GAME;
                 Theme.Queue_Song(THEME_NONE);
             }
@@ -968,7 +968,7 @@ bool Select_Game(bool fade)
             case SEL_START_NEW_GAME: {
                 int difficulty = 2;
 
-                if (!Special.IsFromInstall) {
+                if (!Special.IsFromInstall && getenv("VC_SYNC_TEST") == NULL) {
                     difficulty = Fetch_Difficulty();
                 }
 
@@ -1021,7 +1021,7 @@ bool Select_Game(bool fade)
                     ScenDir = SCEN_DIR_EAST;
                     Whom = HOUSE_GOOD;
 
-                    if (!Is_Demo()) {
+                    if (!Is_Demo() && getenv("VC_SYNC_TEST") == NULL) {
                         Theme.Fade_Out();
                         Choose_Side();
                     }
@@ -2535,6 +2535,8 @@ void Init_Random(void)
         */
         if (CustomSeed != 0) {
             Seed = CustomSeed;
+        } else if (getenv("VC_SYNC_TEST") != NULL) {
+            Seed = 12345; // sync test, see Sync_Test_Frame
         } else {
             srand((unsigned)time(NULL));
             Seed = rand();

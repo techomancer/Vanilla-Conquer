@@ -508,4 +508,9 @@ template <class T> T Generate_Prime(Straw& rng, int pbits)
 typedef Int<MAX_UNIT_PRECISION> bignum;
 typedef Int<MAX_UNIT_PRECISION> BigInt;
 
+template <> int bignum::Error;
+template <> bool bignum::Carry;
+template <> bool bignum::Borrow;
+template <> bignum bignum::Remainder;
+
 #endif

@@ -32,6 +32,7 @@
 
 #ifndef TEAMTYPE_H
 #define TEAMTYPE_H
+#include "common/enumbase.h"
 
 /*
 ********************************** Defines **********************************
@@ -41,7 +42,7 @@
 /*
 **	TeamMissionType: the various missions that a team can have.
 */
-typedef enum TeamMissionType : signed char
+typedef enum TeamMissionType ENUM_BASE(signed char)
 {
     TMISSION_NONE = -1,
     TMISSION_ATTACKBASE,      // Attack nearest enemy base.

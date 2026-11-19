@@ -309,17 +309,8 @@ bool GraphicViewPortClass::DD_Linear_Blit_To_Linear(GraphicViewPortClass& dest,
                                                     bool mask)
 
 {
-    Rect source_rectangle = {0};
-    source_rectangle.X = source_x;
-    source_rectangle.Y = source_y;
-    source_rectangle.Width = width;
-    source_rectangle.Height = height;
-
-    Rect dest_rectangle = {0};
-    dest_rectangle.X = dest_x;
-    dest_rectangle.Y = dest_y;
-    dest_rectangle.Width = width;
-    dest_rectangle.Height = height;
+    Rect source_rectangle(source_x, source_y, width, height);
+    Rect dest_rectangle(dest_x, dest_y, width, height);
 
     dest.GraphicBuff->Get_DD_Surface()->Blt(dest_rectangle, GraphicBuff->Get_DD_Surface(), source_rectangle, mask);
 

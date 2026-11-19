@@ -41,7 +41,7 @@ void Emergency_Exit(int);
 extern int RequiredCD;
 extern bool RunningAsDLL;
 
-template <class T, class TCRC = CRCEngine> class MixFileClass : public VanillaNode<MixFileClass<T>>
+template <class T, class TCRC = CRCEngine> class MixFileClass : public VanillaNode<MixFileClass<T> >
 {
 public:
     char const* Filename; // Filename of mixfile.
@@ -60,7 +60,11 @@ public:
     static bool Offset(int hash, void** realptr = 0, MixFileClass** mixfile = 0, int* offset = 0, int* size = 0);
     static void const* Retrieve(char const* filename);
 
+#ifdef __sgi
+#pragma pack(4)
+#else
 #pragma pack(push, 4)
+#endif
     struct SubBlock
     {
         int32_t CRC;    // CRC code for embedded file.
@@ -80,8 +84,11 @@ public:
             return (CRC == two.CRC);
         };
     };
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
-
+#endif
     const SubBlock* Get_Index() const
     {
         return HeaderBuffer;
@@ -120,14 +127,21 @@ private:
     **	This is the initial file header. It tells how many files are embedded
     **	within this mixfile and the total size of all embedded files.
     */
+#ifdef __sgi
+#pragma pack(2)
+#else
 #pragma pack(push, 2)
+#endif
     typedef struct
     {
         int16_t count;
         int32_t size;
     } FileHeader;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
-
+#endif
     /*
     **	The number of files within the mixfile.
     */
@@ -155,7 +169,7 @@ private:
     */
     void* Data; // Pointer to raw data.
 
-    static VanillaList<MixFileClass<T, TCRC>> MixList;
+    static VanillaList<MixFileClass<T, TCRC> > MixList;
 };
 
 /***********************************************************************************************
@@ -281,14 +295,21 @@ MixFileClass<T, TCRC>::MixFileClass(char const* filename)
     **	Stuctures used to hold the various file headers.
     */
     FileHeader fileheader;
+#ifdef __sgi
+#pragma pack(2)
+#else
 #pragma pack(push, 2)
+#endif
     struct
     {
         int16_t First;  // Always zero for extended mixfile format.
         int16_t Second; // Bitfield of extensions to this mixfile.
     } alternate;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
-
+#endif
     /*
     **	Fetch the first bit of the file. From this bit, it is possible to detect
     **	whether this is an extended mixfile format or the plain format. An
@@ -406,13 +427,21 @@ MixFileClass<T, TCRC>::MixFileClass(char const* filename, PKey const* key)
     **	Stuctures used to hold the various file headers.
     */
     FileHeader fileheader;
+#ifdef __sgi
+#pragma pack(2)
+#else
 #pragma pack(push, 2)
+#endif
     struct
     {
         int16_t First;  // Always zero for extended mixfile format.
         int16_t Second; // Bitfield of extensions to this mixfile.
     } alternate;
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
     /*
     **	Fetch the first bit of the file. From this bit, it is possible to detect

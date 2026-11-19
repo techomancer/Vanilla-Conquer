@@ -286,3 +286,8 @@ int Decompress_Frame_Unlock(void);
 int sosCODEC_Lock(void);
 int sosCODEC_Unlock(void);
 void __GETDS(void);
+
+#ifdef __sgi
+#pragma pack(0)
+#endif
+

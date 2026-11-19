@@ -16,7 +16,11 @@
 
 #define TD_TILESET_CHECK 0x20
 
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 struct IconControlType
 {
     uint8_t* Get_Icon_Data()
@@ -68,7 +72,11 @@ struct IconControlType
         } RA;
     };
 };
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 int IconEntry;
 void* IconData;

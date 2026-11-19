@@ -48,8 +48,11 @@
 
 #define Apply_Delta(buffer, delta) Apply_XOR_Delta((char*)(buffer), (char*)(delta))
 
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
-
+#endif
 typedef struct
 {
     unsigned short frames;
@@ -60,8 +63,11 @@ typedef struct
     unsigned short largest_frame_size;
     short flags;
 } KeyFrameHeaderType;
-
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 #define INITIAL_BIG_SHAPE_BUFFER_SIZE 12000 * 1024
 #define THEATER_BIG_SHAPE_BUFFER_SIZE 2000 * 1024

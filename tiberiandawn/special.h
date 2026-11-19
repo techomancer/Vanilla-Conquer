@@ -34,11 +34,16 @@
 
 #ifndef SPECIAL_H
 #define SPECIAL_H
+#include "common/enumbase.h"
 
 #include "common/bitfields.h"
 #include <stdint.h>
 
+#ifdef __sgi
+#pragma pack(1)
+#else
 #pragma pack(push, 1)
+#endif
 class BITFIELD_STRUCT SpecialClass
 {
 public:
@@ -238,7 +243,7 @@ public:
     /*
     ** Health bar display mode
     */
-    enum eHealthBarDisplayMode : int32_t
+    enum eHealthBarDisplayMode ENUM_BASE(int32_t)
     {
         HB_DAMAGED = 0,
         HB_ALWAYS,
@@ -248,7 +253,7 @@ public:
     /*
     ** Resource bar display mode
     */
-    enum eResourceBarDisplayMode : int32_t
+    enum eResourceBarDisplayMode ENUM_BASE(int32_t)
     {
         RB_SELECTED = 0,
         RB_ALWAYS,
@@ -268,7 +273,13 @@ public:
     // Fixes issue from Change 738397 2020/07/17 14:06:03
     //
     //
+    MIPSPRO_PAD(3) // keep sizeof a multiple of 4, see common/enumbase.h
 };
+MIPSPRO_CHECK_PACKED_SIZE(SpecialClass)
+#ifdef __sgi
+#pragma pack(0)
+#else
 #pragma pack(pop)
+#endif
 
 #endif

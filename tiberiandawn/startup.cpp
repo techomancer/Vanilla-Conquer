@@ -35,10 +35,12 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "function.h"
+#include "irixcrash.h"
 #include "common/ini.h"
 #include "common/paths.h"
 #include "common/utfargs.h"
 #include "settings.h"
+#include "netwire.h"
 
 bool Read_Private_Config_Struct(FileClass& file, NewConfigType* config);
 void Print_Error_End_Exit(char* string);
@@ -200,6 +202,8 @@ int DLL_Startup(const char* command_line_in)
 
 int main(int argc, char** argv)
 {
+    Install_Crash_Handler(); // IRIX: stack trace on SIGSEGV/SIGBUS
+    Net_Wire_Self_Test(); // only with VC_NETWIRE_SELFTEST=<file>
     UtfArgs args(argc, argv);
     CCDebugString("C&C95 - Starting up.\n");
 

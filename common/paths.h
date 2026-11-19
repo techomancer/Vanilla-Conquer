@@ -22,9 +22,6 @@ public:
     {
     }
 
-    PathsClass(PathsClass const&) = delete;
-    void operator=(PathsClass const&) = delete;
-
     /**
     * @brief Initialise the paths from an ini file to override normal OS defaults.
     */
@@ -48,6 +45,9 @@ public:
     constexpr static char SEP = '/';
 #endif
 private:
+    PathsClass(PathsClass const&);
+    void operator=(PathsClass const&);
+
     static std::string Argv_Path(const char* cmd_arg);
 
 private:
