@@ -18,7 +18,7 @@ Red Alert picks allied/ or soviet/ as if changing CDs.
 
 Both executables are tagged (0x56435444 "VCTD", 0x56435241 "VCRA") and get
 their desktop icons from vanillatd.ftr / vanillara.ftr and the .fti icons in
-irix/icons (made from the SVGs there, see irix/icons/mkicons.py). Install
+irix/icons (made from the SVGs there, drawn by irix/icons/mkicons.py, converted by ttr's tools/svg2fti.py). Install
 adds them to the Games page of the Icon Catalog.
 
 Building
