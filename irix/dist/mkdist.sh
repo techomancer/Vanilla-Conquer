@@ -32,15 +32,15 @@ for what in ${*:-sw tddata radata}; do
     case $what in
     sw)
         R=$T/vanillacc/root
-        rm -rf $T/vanillacc; mkdir -p $R/usr/games/cc $R/usr/games/ra $R/usr/lib/filetype/local/iconlib
+        rm -rf $T/vanillacc; mkdir -p $R/usr/games/cc $R/usr/games/ra $R/usr/lib/filetype/install/iconlib
         cp $P/irix/vanillatd $R/usr/games/cc/ && cp $P/irix/vanillara $R/usr/games/ra/ || exit 1
         strip $R/usr/games/cc/vanillatd $R/usr/games/ra/vanillara
         /usr/sbin/tag 0x56435444 $R/usr/games/cc/vanillatd
         /usr/sbin/tag 0x56435241 $R/usr/games/ra/vanillara
         for g in td ra; do
             cp $D/vanilla$g.sh $R/usr/games/vanilla$g
-            cp $D/vanilla$g.ftr $R/usr/lib/filetype/local/
-            cp $P/irix/icons/vanilla$g.fti $R/usr/lib/filetype/local/iconlib/
+            cp $D/vanilla$g.ftr $R/usr/lib/filetype/install/
+            cp $P/irix/icons/vanilla$g.fti $R/usr/lib/filetype/install/iconlib/
         done
         chmod 755 $R/usr/games/vanillatd $R/usr/games/vanillara
         gen vanillacc $SWVER
